@@ -1059,6 +1059,66 @@ fun LauncherScreen(
         // (Полноэкранные AppDrawer/Recents/Logbook/Settings рендерятся внутри mainContent — док всегда виден!)
 
         if (showWidgetPicker) {
+            val contactPicker = androidx.activity.compose.rememberLauncherForActivityResult(
+                contract = androidx.activity.result.contract.ActivityResultContracts.PickContact(),
+            ) { contactUri ->
+                if (contactUri != null) {
+                    val info = runCatching {
+                        context.contentResolver.query(contactUri, null, null, null, null)?.use { c ->
+                            if (!c.moveToFirst()) return@use null
+                            val idIdx = c.getColumnIndex(android.provider.ContactsContract.Contacts._ID)
+                            val nameIdx = c.getColumnIndex(android.provider.ContactsContract.Contacts.DISPLAY_NAME)
+                            val contactId = if (idIdx >= 0) c.getString(idIdx) else return@use null
+                            val name = if (nameIdx >= 0) c.getString(nameIdx).orEmpty() else "Контакт"
+                            val phone = context.contentResolver.query(
+                                android.provider.ContactsContract.CommonDataKinds.Phone.CONTENT_URI,
+                                arrayOf(android.provider.ContactsContract.CommonDataKinds.Phone.NUMBER),
+                                "${android.provider.ContactsContract.CommonDataKinds.Phone.CONTACT_ID} = ?",
+                                arrayOf(contactId),
+                                null,
+                            )?.use { pc ->
+                                if (pc.moveToFirst()) pc.getString(0) else null
+                            }
+                            if (!phone.isNullOrBlank()) name to phone else null
+                        }
+                    }.getOrNull()
+                    if (info != null) {
+                        val (cName, cPhone) = info
+                        val id = "w_contact_${System.currentTimeMillis() % 100000}"
+                        onUpdateSettings { s ->
+                            val slot = GridLayoutMath.findFreeSpot(
+                                placements = s.widgetPlacements,
+                                preferredPage = pagerState.currentPage,
+                                cols = s.gridPreset.cols,
+                                rows = s.gridPreset.rows,
+                                colSpan = 1,
+                                rowSpan = 1,
+                            )
+                            s.copy(
+                                widgetPlacements = s.widgetPlacements + WidgetPlacement(
+                                    id = id,
+                                    type = WidgetType.CONTACT_SHORTCUT,
+                                    page = slot.first,
+                                    col = slot.second,
+                                    row = slot.third,
+                                    colSpan = 1,
+                                    rowSpan = 1,
+                                    appPackage = cPhone,
+                                    appLabel = cName,
+                                ),
+                                pageCount = maxOf(s.pageCount, slot.first + 1).coerceIn(1, 8),
+                                customGridEnabled = true,
+                            )
+                        }
+                        showWidgetPicker = false
+                    }
+                }
+            }
+            val contactsPermLauncher = androidx.activity.compose.rememberLauncherForActivityResult(
+                contract = androidx.activity.result.contract.ActivityResultContracts.RequestPermission(),
+            ) { granted ->
+                if (granted) contactPicker.launch(null)
+            }
             SystemModalOverlay(
                 settings = settings,
                 onDismiss = { showWidgetPicker = false },
@@ -1067,6 +1127,18 @@ fun LauncherScreen(
                     obdEnabled = settings.obdEnabled,
                     obdSupported = obdSupported,
                     onAddWidget = { item ->
+                        if (item.type == WidgetType.CONTACT_SHORTCUT) {
+                            if (androidx.core.content.ContextCompat.checkSelfPermission(
+                                    context,
+                                    android.Manifest.permission.READ_CONTACTS,
+                                ) == android.content.pm.PackageManager.PERMISSION_GRANTED
+                            ) {
+                                contactPicker.launch(null)
+                            } else {
+                                contactsPermLauncher.launch(android.Manifest.permission.READ_CONTACTS)
+                            }
+                            return@WidgetPickerOverlay
+                        }
                         val id = "w_${item.type.name.lowercase()}_${System.currentTimeMillis() % 100000}"
                         onUpdateSettings { s ->
                             val spanW = item.defaultColSpan.coerceAtMost(s.gridPreset.cols)
@@ -1847,6 +1919,11 @@ private fun WidgetGridPage(
                         appLabel = w.appLabel,
                         onLaunch = { w.appPackage?.let(onLaunchPackage) },
                     )
+
+                    WidgetType.CONTACT_SHORTCUT -> ContactShortcutCard(
+                        name = w.appLabel ?: "Контакт",
+                        phone = w.appPackage.orEmpty(),
+                    )
                 }
 
                 if (editMode) {
@@ -1864,6 +1941,7 @@ private fun WidgetGridPage(
                         WidgetType.WEATHER -> "Погода"
                         WidgetType.APP_GRID -> "Ярлыки 3×2"
                         WidgetType.APP_SHORTCUT -> w.appLabel ?: "Ярлык"
+                        WidgetType.CONTACT_SHORTCUT -> w.appLabel ?: "Контакт"
                         WidgetType.BRIGHTNESS -> "Яркость"
                         WidgetType.VOLUME -> "Громкость"
                     }
@@ -2068,6 +2146,53 @@ private data class GridPreviewState(
     val rowSpan: Int,
     val valid: Boolean,
 )
+
+@Composable
+private fun ContactShortcutCard(
+    name: String,
+    phone: String,
+) {
+    val context = LocalContext.current
+    val style = LocalAutoLauncherStyle.current
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .autoLauncherGlass(style, radius = style.cardRadius)
+            .clickable(enabled = phone.isNotBlank()) {
+                val intent = Intent(Intent.ACTION_DIAL, android.net.Uri.parse("tel:$phone"))
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                runCatching { context.startActivity(intent) }
+            }
+            .padding(8.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center,
+    ) {
+        Box(
+            modifier = Modifier
+                .size(38.dp)
+                .clip(CircleShape)
+                .background(style.accent.copy(alpha = 0.2f))
+                .border(1.dp, style.accent.copy(alpha = 0.45f), CircleShape),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(
+                imageVector = Icons.Rounded.Call,
+                contentDescription = name,
+                tint = style.accent,
+                modifier = Modifier.size(20.dp),
+            )
+        }
+        Spacer(modifier = Modifier.height(6.dp))
+        Text(
+            text = name,
+            color = style.textPrimary,
+            fontSize = 11.sp,
+            fontWeight = FontWeight.Medium,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
+    }
+}
 
 @Composable
 private fun AppShortcutCard(

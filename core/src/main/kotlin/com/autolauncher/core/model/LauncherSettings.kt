@@ -125,6 +125,7 @@ enum class WidgetType {
     QUICK_ACTIONS,
     APP_GRID,
     APP_SHORTCUT,
+    CONTACT_SHORTCUT,
     TELEMETRY,
     OBD_RPM,
     OBD_COOLANT,
@@ -266,6 +267,7 @@ data class LauncherSettings(
             WidgetCatalogItem(WidgetType.MEDIA, WidgetCategory.GENERAL, "Музыка и радио", "Адаптивный плеер с выбором источника", 3, 6),
             WidgetCatalogItem(WidgetType.BRIGHTNESS, WidgetCategory.GENERAL, "Яркость", "Анимированный ползунок экрана", 4, 2),
             WidgetCatalogItem(WidgetType.VOLUME, WidgetCategory.GENERAL, "Громкость", "Анимированный ползунок звука", 4, 2),
+            WidgetCatalogItem(WidgetType.CONTACT_SHORTCUT, WidgetCategory.GENERAL, "Контакт", "Быстрый звонок в 1 тап", 1, 1),
         )
 
         fun defaultPlacements(): List<WidgetPlacement> = listOf(
