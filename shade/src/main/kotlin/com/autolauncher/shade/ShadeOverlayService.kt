@@ -310,16 +310,19 @@ class ShadeOverlayService : Service() {
     }
 
     /**
-     * Подавляет раскрытие системной шторки Android 10 (disable-for-setup true),
-     * сохраняя нативный верхний резерв 44dp (status_bar_height) и правый резерв 58dp (navigation_bar_width)
-     * под наши постоянные непрозрачные статус-бар и док.
+     * Полностью скрывает системный StatusBar, пока открыт AutoLauncher
+     * (`immersive.status=com.autolauncher`), и блокирует раскрытие системной шторки
+     * (`disable-for-setup true` + `collapse`), не ломая mStable в сторонних приложениях.
      */
     private fun blockSystemShade(block: Boolean) {
-        if (block) {
-            SystemUtils.setPolicyControl(this, null)
-        }
+        val policyValue = if (block) "immersive.status=$packageName" else null
+        SystemUtils.setPolicyControl(this, policyValue)
         Thread {
-            val policyCmd = "settings delete global policy_control"
+            val policyCmd = if (block) {
+                "settings put global policy_control immersive.status=$packageName"
+            } else {
+                "settings delete global policy_control"
+            }
             val disableCmd = "cmd statusbar disable-for-setup ${if (block) "true" else "false"}"
             runCatching {
                 Runtime.getRuntime().exec(arrayOf("su", "-c", "$policyCmd && $disableCmd")).waitFor()
@@ -703,10 +706,16 @@ class ShadeOverlayService : Service() {
             while (isActive) {
                 val fg = SystemUtils.getForegroundPackage(this@ShadeOverlayService)
                 val isCamera = fg != null && cameraPackages.any { fg.startsWith(it) }
-                // Периодически подтверждаем подавление системной шторки, чтобы она не сбрасывалась после смены окон.
+                // Периодически подтверждаем скрытие системной шторки, чтобы она не сбрасывалась после смены окон.
                 if (tick % 6 == 0) {
                     runCatching {
-                        Runtime.getRuntime().exec(arrayOf("su", "-c", "cmd statusbar disable-for-setup true")).waitFor()
+                        Runtime.getRuntime().exec(
+                            arrayOf(
+                                "su",
+                                "-c",
+                                "settings put global policy_control immersive.status=$packageName && cmd statusbar disable-for-setup true",
+                            ),
+                        ).waitFor()
                     }
                 }
                 tick++
