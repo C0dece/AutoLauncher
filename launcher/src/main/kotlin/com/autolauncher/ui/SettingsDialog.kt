@@ -54,6 +54,7 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
@@ -1362,6 +1363,71 @@ private fun SystemAndAboutTab(
     HorizontalDivider(color = style.border)
     var confirmReboot by remember { mutableStateOf(false) }
     val rebootScope = rememberCoroutineScope()
+    SectionTitle("Голосовое управление (офлайн Vosk)")
+    val voiceStatus by com.autolauncher.voice.VoiceState.status.collectAsState()
+    val voiceDownloading by com.autolauncher.voice.VoiceState.downloading.collectAsState()
+    var modelReady by remember { mutableStateOf(com.autolauncher.voice.VoiceAssistantService.isModelReady(context)) }
+    val micPermLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestPermission(),
+    ) { granted ->
+        if (granted && modelReady && settings.voiceWakeEnabled) {
+            com.autolauncher.voice.VoiceAssistantService.start(context, settings.voiceWakePhrase)
+        }
+    }
+    SwitchRow(
+        title = "Слушать ключевую фразу в фоне",
+        checked = settings.voiceWakeEnabled,
+        onCheckedChange = { enabled ->
+            onUpdateSettings { it.copy(voiceWakeEnabled = enabled) }
+            if (enabled) {
+                if (!com.autolauncher.voice.VoiceAssistantService.hasAudioPermission(context)) {
+                    micPermLauncher.launch(android.Manifest.permission.RECORD_AUDIO)
+                } else if (modelReady) {
+                    com.autolauncher.voice.VoiceAssistantService.start(context, settings.voiceWakePhrase)
+                }
+            } else {
+                com.autolauncher.voice.VoiceAssistantService.stop(context)
+            }
+        },
+    )
+    OutlinedTextField(
+        value = settings.voiceWakePhrase,
+        onValueChange = { v -> onUpdateSettings { it.copy(voiceWakePhrase = v) } },
+        label = { Text("Ключевая фраза активации") },
+        singleLine = true,
+        modifier = Modifier.fillMaxWidth(),
+    )
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Button(
+            enabled = !voiceDownloading,
+            onClick = {
+                scope.launch {
+                    val res = com.autolauncher.voice.VoiceAssistantService.downloadRussianModel(context)
+                    modelReady = res.isSuccess && com.autolauncher.voice.VoiceAssistantService.isModelReady(context)
+                }
+            },
+            colors = ButtonDefaults.buttonColors(containerColor = style.accent, contentColor = style.onAccent),
+        ) {
+            Text(if (modelReady) "Обновить модель RU" else "Скачать модель RU (~45 МБ)")
+        }
+        if (modelReady) {
+            OutlinedButton(
+                onClick = {
+                    if (!com.autolauncher.voice.VoiceAssistantService.hasAudioPermission(context)) {
+                        micPermLauncher.launch(android.Manifest.permission.RECORD_AUDIO)
+                    } else {
+                        com.autolauncher.voice.VoiceAssistantService.start(context, settings.voiceWakePhrase, listenNow = true)
+                    }
+                },
+            ) {
+                Text("Проверить голос", color = style.textPrimary)
+            }
+        }
+    }
+    Text("Статус: $voiceStatus • Модель: ${if (modelReady) "готова" else "не скачана"}", color = style.textSecondary, fontSize = 12.sp)
+
+    HorizontalDivider(color = style.border)
+
     SectionTitle("Системные приложения Teyes")
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         listOf(

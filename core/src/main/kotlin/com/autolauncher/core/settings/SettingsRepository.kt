@@ -66,6 +66,8 @@ class SettingsRepository(private val context: Context) {
         val OBD_ENABLED = booleanPreferencesKey("obd_enabled")
         val OBD_EMULATION_ENABLED = booleanPreferencesKey("obd_emulation_enabled")
         val DEV_SIMULATE_PHONE_BATTERY = booleanPreferencesKey("dev_simulate_phone_battery")
+        val VOICE_WAKE_ENABLED = booleanPreferencesKey("voice_wake_enabled")
+        val VOICE_WAKE_PHRASE = stringPreferencesKey("voice_wake_phrase")
         val OBD_BAUD_RATE = intPreferencesKey("obd_baud_rate")
         val OBD_POLL_INTERVAL = intPreferencesKey("obd_poll_interval")
         val OBD_USE_BT_FALLBACK = booleanPreferencesKey("obd_use_bt_fallback")
@@ -122,6 +124,8 @@ class SettingsRepository(private val context: Context) {
             prefs[Keys.OBD_ENABLED] = updated.obdEnabled
             prefs[Keys.OBD_EMULATION_ENABLED] = updated.obdEmulationEnabled
             prefs[Keys.DEV_SIMULATE_PHONE_BATTERY] = updated.devSimulatePhoneBattery
+            prefs[Keys.VOICE_WAKE_ENABLED] = updated.voiceWakeEnabled
+            prefs[Keys.VOICE_WAKE_PHRASE] = updated.voiceWakePhrase.trim().ifEmpty { "автолаунчер" }
             prefs[Keys.OBD_BAUD_RATE] = updated.obdBaudRate
             prefs[Keys.OBD_POLL_INTERVAL] = updated.obdPollIntervalMs.coerceIn(500, 1000)
             prefs[Keys.OBD_USE_BT_FALLBACK] = updated.obdUseBtFallback
@@ -226,6 +230,8 @@ class SettingsRepository(private val context: Context) {
             obdEnabled = prefs[Keys.OBD_ENABLED] ?: default.obdEnabled,
             obdEmulationEnabled = prefs[Keys.OBD_EMULATION_ENABLED] ?: default.obdEmulationEnabled,
             devSimulatePhoneBattery = prefs[Keys.DEV_SIMULATE_PHONE_BATTERY] ?: default.devSimulatePhoneBattery,
+            voiceWakeEnabled = prefs[Keys.VOICE_WAKE_ENABLED] ?: default.voiceWakeEnabled,
+            voiceWakePhrase = prefs[Keys.VOICE_WAKE_PHRASE] ?: default.voiceWakePhrase,
             obdBaudRate = prefs[Keys.OBD_BAUD_RATE] ?: default.obdBaudRate,
             obdPollIntervalMs = prefs[Keys.OBD_POLL_INTERVAL] ?: default.obdPollIntervalMs,
             obdUseBtFallback = prefs[Keys.OBD_USE_BT_FALLBACK] ?: default.obdUseBtFallback,

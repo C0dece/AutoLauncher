@@ -5,5 +5,24 @@
             android:name="com.autolauncher.ui.AlwaysOnDockService"
             android:exported="false"
             android:foregroundServiceType="specialUse" />
+        <service
+            android:name="com.autolauncher.voice.VoiceAssistantService"
+            android:exported="false"
+            android:foregroundServiceType="microphone" />
+        <activity
+            android:name="com.autolauncher.voice.VoiceTriggerActivity"
+            android:exported="true"
+            android:excludeFromRecents="true"
+            android:label="Голос (AutoLauncher)"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar">
+            <intent-filter>
+                <action android:name="android.intent.action.VOICE_COMMAND" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="com.autolauncher.action.VOICE_LISTEN" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity>
     </application>
 </manifest>

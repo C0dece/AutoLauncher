@@ -46,4 +46,10 @@ dependencies {
     implementation(libs.androidx.compose.ui.graphics)
     implementation(libs.androidx.compose.material3)
     implementation(libs.androidx.compose.material.icons.extended)
+
+    // Офлайн-распознавание речи (wake-word + голосовые команды)
+    implementation("com.alphacephei:vosk-android:0.3.47")
+    implementation("net.java.dev.jna:jna:5.14.0@aar")
+
+    testImplementation(libs.junit)
 }

@@ -194,6 +194,8 @@ data class LauncherSettings(
     val obdEnabled: Boolean = true,
     val obdEmulationEnabled: Boolean = false,
     val devSimulatePhoneBattery: Boolean = false,
+    val voiceWakeEnabled: Boolean = false,
+    val voiceWakePhrase: String = "автолаунчер",
     val obdBaudRate: Int = 38400,
     val obdPollIntervalMs: Int = 700,
     val obdUseBtFallback: Boolean = false,
