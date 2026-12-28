@@ -323,7 +323,7 @@ class AlwaysOnDockService : Service() {
                             modifier = Modifier
                                 .weight(1f)
                                 .fillMaxHeight()
-                                .padding(vertical = 8.dp),
+                                .padding(top = 8.dp, bottom = 0.dp),
                             verticalArrangement = Arrangement.SpaceBetween,
                             horizontalAlignment = Alignment.CenterHorizontally,
                         ) {
@@ -377,14 +377,14 @@ class AlwaysOnDockService : Service() {
                                     .background(if (style.isLight) Color(0x1A0F172A) else Color(0x1FFFFFFF)),
                             )
 
-                            // Группа 3: шаги громкости + / − (увеличенное расстояние и площадь нажатия)
+                            // Группа 3: шаги громкости + / − (вся область между разделителями кликабельна)
                             Column(
                                 modifier = Modifier.fillMaxWidth(),
-                                verticalArrangement = Arrangement.spacedBy(8.dp),
+                                verticalArrangement = Arrangement.spacedBy(0.dp),
                                 horizontalAlignment = Alignment.CenterHorizontally,
                             ) {
-                                TaskbarIconBtn(Icons.Rounded.Add, "Громкость +", false, heightDp = 42) { adjustMusicVolume(1) }
-                                TaskbarIconBtn(Icons.Rounded.Remove, "Громкость −", false, heightDp = 42) { adjustMusicVolume(-1) }
+                                TaskbarIconBtn(Icons.Rounded.Add, "Громкость +", false, heightDp = 64) { adjustMusicVolume(1) }
+                                TaskbarIconBtn(Icons.Rounded.Remove, "Громкость −", false, heightDp = 64) { adjustMusicVolume(-1) }
                             }
 
                             Box(
@@ -394,8 +394,8 @@ class AlwaysOnDockService : Service() {
                                     .background(if (style.isLight) Color(0x1A0F172A) else Color(0x1FFFFFFF)),
                             )
 
-                            // Группа 4 (низ): кнопка Назад (увеличенная площадь нажатия)
-                            TaskbarIconBtn(Icons.AutoMirrored.Rounded.ArrowBack, "Назад", false, heightDp = 50) { handleAction(DockAction.BACK) }
+                            // Группа 4 (низ): кнопка Назад — вся нижняя пустота до самого края кликабельна
+                            TaskbarIconBtn(Icons.AutoMirrored.Rounded.ArrowBack, "Назад", false, heightDp = 84) { handleAction(DockAction.BACK) }
                         }
                     }
                 }
