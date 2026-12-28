@@ -356,7 +356,7 @@ class AlwaysOnDockService : Service() {
                                     .background(if (style.isLight) Color(0x1A0F172A) else Color(0x1FFFFFFF)),
                             )
 
-                            // Группа 2 (центр): 3 последних / активных приложения (тап по активному — скрывает)
+                            // Группа 2 (центр): 4 последних / активных приложения с вертикальным скроллом
                             DockRecentAppsSection(
                                 service = this@AlwaysOnDockService,
                                 activePkgFlow = _activeForegroundPkg,
@@ -377,14 +377,14 @@ class AlwaysOnDockService : Service() {
                                     .background(if (style.isLight) Color(0x1A0F172A) else Color(0x1FFFFFFF)),
                             )
 
-                            // Группа 3: шаги громкости + / − (ужато)
+                            // Группа 3: шаги громкости + / − (увеличенное расстояние и площадь нажатия)
                             Column(
                                 modifier = Modifier.fillMaxWidth(),
-                                verticalArrangement = Arrangement.spacedBy(0.dp),
+                                verticalArrangement = Arrangement.spacedBy(8.dp),
                                 horizontalAlignment = Alignment.CenterHorizontally,
                             ) {
-                                TaskbarIconBtn(Icons.Rounded.Add, "Громкость +", false, compact = true) { adjustMusicVolume(1) }
-                                TaskbarIconBtn(Icons.Rounded.Remove, "Громкость −", false, compact = true) { adjustMusicVolume(-1) }
+                                TaskbarIconBtn(Icons.Rounded.Add, "Громкость +", false, heightDp = 42) { adjustMusicVolume(1) }
+                                TaskbarIconBtn(Icons.Rounded.Remove, "Громкость −", false, heightDp = 42) { adjustMusicVolume(-1) }
                             }
 
                             Box(
@@ -394,8 +394,8 @@ class AlwaysOnDockService : Service() {
                                     .background(if (style.isLight) Color(0x1A0F172A) else Color(0x1FFFFFFF)),
                             )
 
-                            // Группа 4 (низ): кнопка Назад (ужато)
-                            TaskbarIconBtn(Icons.AutoMirrored.Rounded.ArrowBack, "Назад", false, compact = true) { handleAction(DockAction.BACK) }
+                            // Группа 4 (низ): кнопка Назад (увеличенная площадь нажатия)
+                            TaskbarIconBtn(Icons.AutoMirrored.Rounded.ArrowBack, "Назад", false, heightDp = 50) { handleAction(DockAction.BACK) }
                         }
                     }
                 }
@@ -840,7 +840,7 @@ private fun DockRecentAppsSection(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .heightIn(max = 122.dp) // ровно 3 видимых элемента (3×38dp + 2×4dp), остальные — вертикальным скроллом
+            .heightIn(max = 172.dp) // ровно 4 видимых элемента (4×40dp + 3×4dp), остальные — вертикальным скроллом
             .verticalScroll(rememberScrollState()),
         verticalArrangement = Arrangement.spacedBy(4.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -1294,7 +1294,7 @@ private fun TaskbarIconBtn(
     icon: ImageVector,
     contentDescription: String,
     isActive: Boolean,
-    compact: Boolean = false,
+    heightDp: Int = 40,
     onClick: () -> Unit,
 ) {
     val style = LocalAutoLauncherStyle.current
@@ -1309,14 +1309,11 @@ private fun TaskbarIconBtn(
         style.isLightAccent -> style.textPrimary
         else -> style.accent
     }
-    val slotHeight = if (compact) 32.dp else 40.dp
-    val boxSize = if (compact) 30.dp else 38.dp
-    val iconSize = if (compact) 19.dp else 21.dp
     // Полная ширина дока кликабельна, без квадратных рамок и тяжёлого ховера.
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .height(slotHeight)
+            .height(heightDp.dp)
             .clickable(
                 interactionSource = interactionSource,
                 indication = null,
@@ -1326,8 +1323,8 @@ private fun TaskbarIconBtn(
     ) {
         Box(
             modifier = Modifier
-                .size(boxSize)
-                .clip(RoundedCornerShape(if (compact) 9.dp else 11.dp))
+                .size(38.dp)
+                .clip(RoundedCornerShape(11.dp))
                 .background(activeBg),
             contentAlignment = Alignment.Center,
         ) {
@@ -1335,7 +1332,7 @@ private fun TaskbarIconBtn(
                 imageVector = icon,
                 contentDescription = contentDescription,
                 tint = iconTint,
-                modifier = Modifier.size(iconSize),
+                modifier = Modifier.size(21.dp),
             )
         }
     }

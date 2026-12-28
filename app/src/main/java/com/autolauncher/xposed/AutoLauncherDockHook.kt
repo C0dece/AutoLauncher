@@ -160,7 +160,27 @@ class AutoLauncherDockHook : IXposedHookLoadPackage {
                 },
             )
 
-            XposedBridge.log("$TAG: hooked DisplayPolicy (NAV_BAR_RIGHT + prepareAddWindowLw)")
+            // Полностью блокируем выдвижение системного transient StatusBar при свайпе сверху,
+            // пока активна наша шторка (policy_control = immersive.status=com.autolauncher).
+            XposedBridge.hookAllMethods(
+                dpClass,
+                "requestTransientBars",
+                object : XC_MethodHook() {
+                    override fun beforeHookedMethod(param: MethodHookParam) {
+                        val ctx = runCatching {
+                            XposedHelpers.getObjectField(param.thisObject, "mContext") as? Context
+                        }.getOrNull() ?: return
+                        val policy = runCatching {
+                            android.provider.Settings.Global.getString(ctx.contentResolver, "policy_control")
+                        }.getOrNull()
+                        if (policy?.contains("immersive.status=$AUTOLAUNCHER_PKG") == true) {
+                            param.result = null
+                        }
+                    }
+                },
+            )
+
+            XposedBridge.log("$TAG: hooked DisplayPolicy (NAV_BAR_RIGHT + prepareAddWindowLw + requestTransientBars)")
         }.onFailure {
             XposedBridge.log("$TAG: failed to hook DisplayPolicy: ${it.message}")
         }
