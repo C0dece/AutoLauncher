@@ -1316,6 +1316,7 @@ private fun LauncherStatusBar(
         orderedEnabledStatus.forEach { item ->
             when (item) {
                 StatusBarItem.NOTIFICATIONS,
+                StatusBarItem.PHONE_BATTERY,
                 StatusBarItem.WEATHER,
                 StatusBarItem.RPM,
                 StatusBarItem.SPEED -> Unit

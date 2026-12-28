@@ -84,6 +84,7 @@ enum class GridPreset(val cols: Int, val rows: Int, val label: String) {
 
 enum class StatusBarItem(val label: String) {
     NOTIFICATIONS("Уведомления"),
+    PHONE_BATTERY("Заряд телефона"),
     WEATHER("Погода"),
     OBD_STATE("OBD2: статус"),
     VOLTAGE("OBD2: напряжение"),
@@ -93,7 +94,7 @@ enum class StatusBarItem(val label: String) {
     BLUETOOTH("Bluetooth"),
     CELLULAR("Сеть 4G"),
     WIFI("Wi-Fi"),
-    VOLUME("Без звука"),
+    VOLUME("Громкость / Без звука"),
     DATE("Дата"),
     CLOCK("Часы"),
 }
@@ -185,6 +186,8 @@ data class LauncherSettings(
     val gridPreset: GridPreset = GridPreset.G12X6,
     val statusBarItems: Set<StatusBarItem> = DEFAULT_STATUS_BAR_ITEMS,
     val statusBarOrder: List<StatusBarItem> = DEFAULT_STATUS_BAR_ORDER,
+    val statusBarLeftOrder: List<StatusBarItem> = DEFAULT_STATUS_BAR_LEFT_ORDER,
+    val statusBarRightOrder: List<StatusBarItem> = DEFAULT_STATUS_BAR_RIGHT_ORDER,
     val shadeTilesEnabled: Set<ShadeTileItem> = DEFAULT_SHADE_TILES_ENABLED,
     val shadeTilesOrder: List<ShadeTileItem> = DEFAULT_SHADE_TILES_ORDER,
     val defaultNavPackage: String = "",
@@ -208,14 +211,17 @@ data class LauncherSettings(
     val firstRunCompleted: Boolean = false,
 ) {
     companion object {
-        val DEFAULT_STATUS_BAR_ORDER = listOf(
+        val DEFAULT_STATUS_BAR_LEFT_ORDER = listOf(
             StatusBarItem.NOTIFICATIONS,
             StatusBarItem.OBD_STATE,
             StatusBarItem.VOLTAGE,
             StatusBarItem.COOLANT,
             StatusBarItem.RPM,
             StatusBarItem.SPEED,
+        )
+        val DEFAULT_STATUS_BAR_RIGHT_ORDER = listOf(
             StatusBarItem.WEATHER,
+            StatusBarItem.PHONE_BATTERY,
             StatusBarItem.BLUETOOTH,
             StatusBarItem.CELLULAR,
             StatusBarItem.WIFI,
@@ -223,9 +229,11 @@ data class LauncherSettings(
             StatusBarItem.DATE,
             StatusBarItem.CLOCK,
         )
+        val DEFAULT_STATUS_BAR_ORDER = DEFAULT_STATUS_BAR_LEFT_ORDER + DEFAULT_STATUS_BAR_RIGHT_ORDER
         val DEFAULT_STATUS_BAR_ITEMS = setOf(
             StatusBarItem.NOTIFICATIONS,
             StatusBarItem.WEATHER,
+            StatusBarItem.PHONE_BATTERY,
             StatusBarItem.BLUETOOTH,
             StatusBarItem.CELLULAR,
             StatusBarItem.WIFI,

@@ -42,7 +42,9 @@ import androidx.compose.material.icons.rounded.BluetoothDisabled
 import androidx.compose.material.icons.rounded.Cloud
 import androidx.compose.material.icons.rounded.KeyboardArrowDown
 import androidx.compose.material.icons.rounded.SignalCellular4Bar
+import androidx.compose.material.icons.rounded.Smartphone
 import androidx.compose.material.icons.rounded.Wifi
+import android.os.BatteryManager
 import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
 import com.autolauncher.media.NotificationHub
@@ -391,8 +393,10 @@ class ShadeOverlayService : Service() {
                 val isLauncherFg by ShadeController.launcherForeground.collectAsState()
                 AutoLauncherTheme(settings = settings) {
                     PersistentStatusBar(
-                        statusBarOrder = settings.statusBarOrder,
+                        statusBarLeftOrder = settings.statusBarLeftOrder,
+                        statusBarRightOrder = settings.statusBarRightOrder,
                         statusBarItems = settings.statusBarItems,
+                        devSimulatePhoneBattery = settings.devSimulatePhoneBattery,
                         accent = ComposeColor(settings.accentColorHex),
                         transparent = settings.statusBarTransparentOnHome && isLauncherFg,
                         onOpenShade = {
@@ -786,8 +790,10 @@ class ShadeOverlayService : Service() {
 
 @Composable
 private fun PersistentStatusBar(
-    statusBarOrder: List<StatusBarItem>,
+    statusBarLeftOrder: List<StatusBarItem>,
+    statusBarRightOrder: List<StatusBarItem>,
     statusBarItems: Set<StatusBarItem>,
+    devSimulatePhoneBattery: Boolean,
     accent: ComposeColor,
     transparent: Boolean,
     onOpenShade: () -> Unit,
@@ -801,7 +807,13 @@ private fun PersistentStatusBar(
             delay(15_000L)
         }
     }
+    val audioManager = remember { context.getSystemService(Context.AUDIO_SERVICE) as AudioManager }
+    val maxVolume = remember { audioManager.getStreamMaxVolume(AudioManager.STREAM_MUSIC).coerceAtLeast(1) }
     val volumeLevel by ShadeController.volumeLevel.collectAsState()
+    var lastNonZeroVol by remember { mutableIntStateOf(volumeLevel.takeIf { it > 0 } ?: (maxVolume / 2).coerceAtLeast(1)) }
+    LaunchedEffect(volumeLevel) {
+        if (volumeLevel > 0) lastNonZeroVol = volumeLevel
+    }
     val obdStatus by ShadeController.obdStatus.collectAsState()
     val notifications by NotificationHub.notifications.collectAsState()
     val weather by WeatherProvider.state.collectAsState()
@@ -821,9 +833,20 @@ private fun PersistentStatusBar(
         val bm = context.getSystemService(Context.BLUETOOTH_SERVICE) as? BluetoothManager
         bm?.adapter?.isEnabled == true
     }
+    val phoneBatteryPct = remember(now, devSimulatePhoneBattery) {
+        if (devSimulatePhoneBattery) {
+            82
+        } else {
+            runCatching {
+                val bm = context.getSystemService(Context.BATTERY_SERVICE) as? BatteryManager
+                bm?.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY)?.takeIf { it in 1..100 }
+            }.getOrNull()
+        }
+    }
     val timeText = remember(now) { SimpleDateFormat("HH:mm", Locale.getDefault()).format(now) }
     val dateText = remember(now) { SimpleDateFormat("EEEE, d MMMM yyyy", Locale.forLanguageTag("ru")).format(now) }
-    val orderedEnabled = remember(statusBarOrder, statusBarItems) { statusBarOrder.filter { it in statusBarItems } }
+    val leftEnabled = remember(statusBarLeftOrder, statusBarItems) { statusBarLeftOrder.filter { it in statusBarItems } }
+    val rightEnabled = remember(statusBarRightOrder, statusBarItems) { statusBarRightOrder.filter { it in statusBarItems } }
     var pulled by remember { mutableStateOf(false) }
 
     val style = com.autolauncher.core.theme.LocalAutoLauncherStyle.current
@@ -874,155 +897,56 @@ private fun PersistentStatusBar(
         ) {
             val pillBg = if (style.isLight) ComposeColor(0x140F172A) else ComposeColor(0x1AFFFFFF)
             val obdDot = if (obdStatus.connected) ComposeColor(0xFF34D399) else style.textSecondary.copy(alpha = 0.6f)
-            // Единый порядок: слева до Spacer — уведомления/OBD2/погода; справа — системные индикаторы, дата и часы.
-            val leftSet = setOf(
-                StatusBarItem.NOTIFICATIONS,
-                StatusBarItem.OBD_STATE,
-                StatusBarItem.VOLTAGE,
-                StatusBarItem.COOLANT,
-                StatusBarItem.RPM,
-                StatusBarItem.SPEED,
-            )
-            val leftItems = orderedEnabled.filter { it in leftSet }
-            val rightItems = orderedEnabled.filter { it !in leftSet }
+            val toggleMute: () -> Unit = {
+                val target = if (volumeLevel > 0) 0 else lastNonZeroVol.coerceIn(1, maxVolume)
+                audioManager.setStreamVolume(AudioManager.STREAM_MUSIC, target, 0)
+                ShadeController.setVolumeLevel(target)
+            }
 
-            leftItems.forEach { item ->
-                when (item) {
-                    StatusBarItem.NOTIFICATIONS -> if (notifications.isNotEmpty()) {
-                        StatusBarPill(bg = accent.copy(alpha = if (style.isLight) 0.16f else 0.22f)) {
-                            Box(modifier = Modifier.size(6.dp).clip(CircleShape).background(accent))
-                            Text(text = "${notifications.size}", color = style.textPrimary, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
-                        }
-                    }
-                    StatusBarItem.OBD_STATE -> StatusBarPill(bg = pillBg) {
-                        Box(modifier = Modifier.size(6.dp).clip(CircleShape).background(obdDot))
-                        Text(text = if (obdStatus.connected) "OBD" else "OBD —", color = style.textPrimary, fontSize = 11.sp, fontWeight = FontWeight.Medium)
-                    }
-                    StatusBarItem.VOLTAGE -> obdStatus.voltageV?.let { v ->
-                        StatusBarPill(bg = pillBg) {
-                            Text(text = String.format(Locale.US, "%.1fV", v), color = style.textPrimary, fontSize = 11.sp, fontWeight = FontWeight.Medium)
-                        }
-                    }
-                    StatusBarItem.COOLANT -> obdStatus.coolantTempC?.let { t ->
-                        StatusBarPill(bg = pillBg) {
-                            Text(text = "${t}°C", color = style.textPrimary, fontSize = 11.sp, fontWeight = FontWeight.Medium)
-                        }
-                    }
-                    StatusBarItem.RPM -> obdStatus.rpm?.let { r ->
-                        StatusBarPill(bg = pillBg) {
-                            Text(text = "$r rpm", color = style.textPrimary, fontSize = 11.sp, fontWeight = FontWeight.Medium)
-                        }
-                    }
-                    StatusBarItem.SPEED -> obdStatus.speedKmh?.let { s ->
-                        StatusBarPill(bg = pillBg) {
-                            Text(text = "$s км/ч", color = style.textPrimary, fontSize = 11.sp, fontWeight = FontWeight.Medium)
-                        }
-                    }
-                    else -> Unit
-                }
+            leftEnabled.forEach { item ->
+                RenderStatusBarItem(
+                    item = item,
+                    context = context,
+                    style = style,
+                    accent = accent,
+                    pillBg = pillBg,
+                    obdDot = obdDot,
+                    obdStatus = obdStatus,
+                    notificationsCount = notifications.size,
+                    phoneBatteryPct = phoneBatteryPct,
+                    weatherText = weather?.formattedTemp,
+                    btEnabled = btEnabled,
+                    wifiEnabled = wifiEnabled,
+                    cellularConnected = cellularConnected,
+                    volumeLevel = volumeLevel,
+                    dateText = dateText,
+                    timeText = timeText,
+                    onToggleMute = toggleMute,
+                )
             }
 
             Spacer(modifier = Modifier.weight(1f))
 
-            rightItems.forEach { item ->
-                when (item) {
-                    StatusBarItem.WEATHER -> if (weather != null) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(4.dp),
-                            modifier = Modifier.padding(end = 2.dp),
-                        ) {
-                            Icon(
-                                imageVector = Icons.Rounded.Cloud,
-                                contentDescription = "Погода",
-                                tint = style.textSecondary,
-                                modifier = Modifier.size(15.dp),
-                            )
-                            Text(
-                                text = weather!!.formattedTemp,
-                                color = style.textPrimary,
-                                fontSize = 12.sp,
-                                fontWeight = FontWeight.Medium,
-                            )
-                        }
-                    }
-                    StatusBarItem.BLUETOOTH -> Icon(
-                        imageVector = if (btEnabled) Icons.Rounded.Bluetooth else Icons.Rounded.BluetoothDisabled,
-                        contentDescription = "Bluetooth",
-                        tint = if (btEnabled) accent else style.textSecondary,
-                        modifier = Modifier
-                            .size(18.dp)
-                            .clickable {
-                                runCatching {
-                                    com.autolauncher.core.util.TeyesSystemApps.launch(
-                                        context,
-                                        com.autolauncher.core.util.TeyesSystemApps.BLUETOOTH,
-                                    )
-                                }
-                            },
-                    )
-                    StatusBarItem.WIFI -> Box(
-                        modifier = Modifier
-                            .size(20.dp)
-                            .clickable {
-                                runCatching {
-                                    context.startActivity(Intent(Settings.ACTION_WIFI_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-                                }
-                            },
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        Icon(
-                            imageVector = Icons.Rounded.Wifi,
-                            contentDescription = "Wi-Fi",
-                            tint = if (wifiEnabled) style.textPrimary else style.textSecondary,
-                            modifier = Modifier.size(18.dp),
-                        )
-                        if (wifiEnabled) {
-                            Box(
-                                modifier = Modifier
-                                    .align(Alignment.BottomEnd)
-                                    .size(6.dp)
-                                    .clip(CircleShape)
-                                    .background(ComposeColor(0xFF34D399)),
-                            )
-                        }
-                    }
-                    StatusBarItem.VOLUME -> if (volumeLevel == 0) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Rounded.VolumeOff,
-                            contentDescription = "Звук выключен",
-                            tint = ComposeColor(0xFFF87171),
-                            modifier = Modifier.size(17.dp),
-                        )
-                    }
-                    StatusBarItem.CELLULAR -> if (cellularConnected) {
-                        Icon(
-                            imageVector = Icons.Rounded.SignalCellular4Bar,
-                            contentDescription = "Мобильная сеть",
-                            tint = style.textPrimary,
-                            modifier = Modifier.size(16.dp),
-                        )
-                    }
-                    StatusBarItem.DATE -> Text(
-                        text = dateText,
-                        color = style.textSecondary,
-                        fontSize = 12.sp,
-                        fontWeight = FontWeight.Medium,
-                        maxLines = 1,
-                    )
-                    StatusBarItem.CLOCK -> Text(
-                        text = timeText,
-                        color = style.textPrimary,
-                        fontSize = 16.sp,
-                        fontWeight = FontWeight.SemiBold,
-                    )
-                    StatusBarItem.NOTIFICATIONS,
-                    StatusBarItem.VOLTAGE,
-                    StatusBarItem.COOLANT,
-                    StatusBarItem.RPM,
-                    StatusBarItem.SPEED,
-                    StatusBarItem.OBD_STATE -> Unit
-                }
+            rightEnabled.forEach { item ->
+                RenderStatusBarItem(
+                    item = item,
+                    context = context,
+                    style = style,
+                    accent = accent,
+                    pillBg = pillBg,
+                    obdDot = obdDot,
+                    obdStatus = obdStatus,
+                    notificationsCount = notifications.size,
+                    phoneBatteryPct = phoneBatteryPct,
+                    weatherText = weather?.formattedTemp,
+                    btEnabled = btEnabled,
+                    wifiEnabled = wifiEnabled,
+                    cellularConnected = cellularConnected,
+                    volumeLevel = volumeLevel,
+                    dateText = dateText,
+                    timeText = timeText,
+                    onToggleMute = toggleMute,
+                )
             }
         }
         // Тонкий разделитель снизу (только на непрозрачной полосе в сторонних приложениях)
@@ -1035,6 +959,152 @@ private fun PersistentStatusBar(
                     .background(if (style.isLight) ComposeColor(0x1A0F172A) else ComposeColor(0x1FFFFFFF)),
             )
         }
+    }
+}
+
+@Composable
+private fun RenderStatusBarItem(
+    item: StatusBarItem,
+    context: Context,
+    style: com.autolauncher.core.theme.AutoLauncherStyle,
+    accent: ComposeColor,
+    pillBg: ComposeColor,
+    obdDot: ComposeColor,
+    obdStatus: ShadeController.ObdStatusSnapshot,
+    notificationsCount: Int,
+    phoneBatteryPct: Int?,
+    weatherText: String?,
+    btEnabled: Boolean,
+    wifiEnabled: Boolean,
+    cellularConnected: Boolean,
+    volumeLevel: Int,
+    dateText: String,
+    timeText: String,
+    onToggleMute: () -> Unit,
+) {
+    when (item) {
+        StatusBarItem.NOTIFICATIONS -> if (notificationsCount > 0) {
+            StatusBarPill(bg = accent.copy(alpha = if (style.isLight) 0.16f else 0.22f)) {
+                Box(modifier = Modifier.size(6.dp).clip(CircleShape).background(accent))
+                Text(text = "$notificationsCount", color = style.textPrimary, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+            }
+        }
+        StatusBarItem.PHONE_BATTERY -> phoneBatteryPct?.let { pct ->
+            StatusBarPill(bg = pillBg) {
+                Icon(
+                    imageVector = Icons.Rounded.Smartphone,
+                    contentDescription = "Заряд телефона",
+                    tint = if (pct <= 20) ComposeColor(0xFFF87171) else style.textSecondary,
+                    modifier = Modifier.size(13.dp),
+                )
+                Text(text = "$pct%", color = style.textPrimary, fontSize = 11.sp, fontWeight = FontWeight.Medium)
+            }
+        }
+        StatusBarItem.OBD_STATE -> StatusBarPill(bg = pillBg) {
+            Box(modifier = Modifier.size(6.dp).clip(CircleShape).background(obdDot))
+            Text(text = if (obdStatus.connected) "OBD" else "OBD —", color = style.textPrimary, fontSize = 11.sp, fontWeight = FontWeight.Medium)
+        }
+        StatusBarItem.VOLTAGE -> obdStatus.voltageV?.let { v ->
+            StatusBarPill(bg = pillBg) {
+                Text(text = String.format(Locale.US, "%.1fV", v), color = style.textPrimary, fontSize = 11.sp, fontWeight = FontWeight.Medium)
+            }
+        }
+        StatusBarItem.COOLANT -> obdStatus.coolantTempC?.let { t ->
+            StatusBarPill(bg = pillBg) {
+                Text(text = "${t}°C", color = style.textPrimary, fontSize = 11.sp, fontWeight = FontWeight.Medium)
+            }
+        }
+        StatusBarItem.RPM -> obdStatus.rpm?.let { r ->
+            StatusBarPill(bg = pillBg) {
+                Text(text = "$r rpm", color = style.textPrimary, fontSize = 11.sp, fontWeight = FontWeight.Medium)
+            }
+        }
+        StatusBarItem.SPEED -> obdStatus.speedKmh?.let { s ->
+            StatusBarPill(bg = pillBg) {
+                Text(text = "$s км/ч", color = style.textPrimary, fontSize = 11.sp, fontWeight = FontWeight.Medium)
+            }
+        }
+        StatusBarItem.WEATHER -> weatherText?.let { w ->
+            StatusBarPill(bg = pillBg) {
+                Icon(imageVector = Icons.Rounded.Cloud, contentDescription = "Погода", tint = style.textSecondary, modifier = Modifier.size(14.dp))
+                Text(text = w, color = style.textPrimary, fontSize = 11.sp, fontWeight = FontWeight.Medium)
+            }
+        }
+        StatusBarItem.BLUETOOTH -> Icon(
+            imageVector = if (btEnabled) Icons.Rounded.Bluetooth else Icons.Rounded.BluetoothDisabled,
+            contentDescription = "Bluetooth",
+            tint = if (btEnabled) accent else style.textSecondary,
+            modifier = Modifier
+                .size(18.dp)
+                .clickable {
+                    runCatching {
+                        com.autolauncher.core.util.TeyesSystemApps.launch(
+                            context,
+                            com.autolauncher.core.util.TeyesSystemApps.BLUETOOTH,
+                        )
+                    }
+                },
+        )
+        StatusBarItem.WIFI -> Box(
+            modifier = Modifier
+                .size(20.dp)
+                .clickable {
+                    runCatching {
+                        context.startActivity(Intent(Settings.ACTION_WIFI_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                    }
+                },
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(
+                imageVector = Icons.Rounded.Wifi,
+                contentDescription = "Wi-Fi",
+                tint = if (wifiEnabled) style.textPrimary else style.textSecondary,
+                modifier = Modifier.size(18.dp),
+            )
+            if (wifiEnabled) {
+                Box(
+                    modifier = Modifier
+                        .align(Alignment.BottomEnd)
+                        .size(6.dp)
+                        .clip(CircleShape)
+                        .background(ComposeColor(0xFF34D399)),
+                )
+            }
+        }
+        StatusBarItem.VOLUME -> Box(
+            modifier = Modifier
+                .size(22.dp)
+                .clickable(onClick = onToggleMute),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(
+                imageVector = if (volumeLevel == 0) Icons.AutoMirrored.Rounded.VolumeOff else Icons.AutoMirrored.Rounded.VolumeUp,
+                contentDescription = if (volumeLevel == 0) "Звук выключен" else "Выключить звук",
+                tint = if (volumeLevel == 0) ComposeColor(0xFFF87171) else style.textSecondary,
+                modifier = Modifier.size(17.dp),
+            )
+        }
+        StatusBarItem.CELLULAR -> if (cellularConnected) {
+            Icon(
+                imageVector = Icons.Rounded.SignalCellular4Bar,
+                contentDescription = "Мобильная сеть",
+                tint = style.textPrimary,
+                modifier = Modifier.size(16.dp),
+            )
+        }
+        StatusBarItem.DATE -> Text(
+            text = dateText,
+            color = style.textSecondary,
+            fontSize = 12.sp,
+            fontWeight = FontWeight.Medium,
+            maxLines = 1,
+        )
+        StatusBarItem.CLOCK -> Text(
+            text = timeText,
+            color = style.textPrimary,
+            fontSize = 16.sp,
+            fontWeight = FontWeight.SemiBold,
+        )
     }
 }
 

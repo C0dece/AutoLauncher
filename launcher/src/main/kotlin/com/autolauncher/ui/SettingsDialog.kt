@@ -31,6 +31,8 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.automirrored.rounded.ArrowForward
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.DirectionsCar
 import androidx.compose.material.icons.rounded.DragHandle
@@ -926,16 +928,26 @@ private fun ShadeTab(
     val style = LocalAutoLauncherStyle.current
     var policyMessage by remember { mutableStateOf<String?>(null) }
 
-    SectionTitle("Закрытая шторка (статус-бар): состав и порядок")
+    SectionTitle("Закрытая шторка: слева")
     Text(
-        text = "Перетаскивайте за иконку ≡, чтобы изменить порядок элементов.",
+        text = "Перетаскивайте за ≡ для порядка. Стрелка → переносит элемент в правую часть.",
         color = style.textSecondary,
         fontSize = 12.sp,
     )
     ReorderableToggleList(
-        items = settings.statusBarOrder,
+        items = settings.statusBarLeftOrder,
         enabled = settings.statusBarItems,
         labelOf = { it.label },
+        sideMoveIcon = Icons.AutoMirrored.Rounded.ArrowForward,
+        sideMoveDesc = "Перенести вправо",
+        onSideMove = { item ->
+            onUpdateSettings { s ->
+                s.copy(
+                    statusBarLeftOrder = s.statusBarLeftOrder.filterNot { it == item },
+                    statusBarRightOrder = listOf(item) + s.statusBarRightOrder.filterNot { it == item },
+                )
+            }
+        },
         onToggle = { item ->
             onUpdateSettings { s ->
                 val next = if (item in s.statusBarItems) s.statusBarItems - item else s.statusBarItems + item
@@ -944,37 +956,52 @@ private fun ShadeTab(
         },
         onMove = { from, to ->
             onUpdateSettings { s ->
-                val list = s.statusBarOrder.toMutableList()
+                val list = s.statusBarLeftOrder.toMutableList()
                 if (from in list.indices && to in list.indices) {
                     val moved = list.removeAt(from)
                     list.add(to, moved)
                 }
-                s.copy(statusBarOrder = list)
+                s.copy(statusBarLeftOrder = list)
             }
         },
     )
 
     HorizontalDivider(color = style.border)
 
-    SectionTitle("Кнопки раскрытой шторки (в одну строку): состав и порядок")
+    SectionTitle("Закрытая шторка: справа")
+    Text(
+        text = "Перетаскивайте за ≡ для порядка. Стрелка ← переносит элемент в левую часть.",
+        color = style.textSecondary,
+        fontSize = 12.sp,
+    )
     ReorderableToggleList(
-        items = settings.shadeTilesOrder,
-        enabled = settings.shadeTilesEnabled,
+        items = settings.statusBarRightOrder,
+        enabled = settings.statusBarItems,
         labelOf = { it.label },
+        sideMoveIcon = Icons.AutoMirrored.Rounded.ArrowBack,
+        sideMoveDesc = "Перенести влево",
+        onSideMove = { item ->
+            onUpdateSettings { s ->
+                s.copy(
+                    statusBarRightOrder = s.statusBarRightOrder.filterNot { it == item },
+                    statusBarLeftOrder = s.statusBarLeftOrder.filterNot { it == item } + item,
+                )
+            }
+        },
         onToggle = { item ->
             onUpdateSettings { s ->
-                val next = if (item in s.shadeTilesEnabled) s.shadeTilesEnabled - item else s.shadeTilesEnabled + item
-                s.copy(shadeTilesEnabled = next)
+                val next = if (item in s.statusBarItems) s.statusBarItems - item else s.statusBarItems + item
+                s.copy(statusBarItems = next)
             }
         },
         onMove = { from, to ->
             onUpdateSettings { s ->
-                val list = s.shadeTilesOrder.toMutableList()
+                val list = s.statusBarRightOrder.toMutableList()
                 if (from in list.indices && to in list.indices) {
                     val moved = list.removeAt(from)
                     list.add(to, moved)
                 }
-                s.copy(shadeTilesOrder = list)
+                s.copy(statusBarRightOrder = list)
             }
         },
     )
@@ -984,10 +1011,10 @@ private fun ShadeTab(
             onClick = {
                 onUpdateSettings {
                     it.copy(
+                        statusBarLeftOrder = LauncherSettings.DEFAULT_STATUS_BAR_LEFT_ORDER,
+                        statusBarRightOrder = LauncherSettings.DEFAULT_STATUS_BAR_RIGHT_ORDER,
                         statusBarOrder = LauncherSettings.DEFAULT_STATUS_BAR_ORDER,
                         statusBarItems = LauncherSettings.DEFAULT_STATUS_BAR_ITEMS,
-                        shadeTilesOrder = LauncherSettings.DEFAULT_SHADE_TILES_ORDER,
-                        shadeTilesEnabled = LauncherSettings.DEFAULT_SHADE_TILES_ENABLED,
                     )
                 }
             },
@@ -1087,6 +1114,9 @@ private fun <T> ReorderableToggleList(
     items: List<T>,
     enabled: Set<T>,
     labelOf: (T) -> String,
+    sideMoveIcon: androidx.compose.ui.graphics.vector.ImageVector? = null,
+    sideMoveDesc: String? = null,
+    onSideMove: ((T) -> Unit)? = null,
     onToggle: (T) -> Unit,
     onMove: (Int, Int) -> Unit,
 ) {
@@ -1196,6 +1226,23 @@ private fun <T> ReorderableToggleList(
                     fontWeight = FontWeight.Medium,
                     modifier = Modifier.weight(1f),
                 )
+                if (sideMoveIcon != null && onSideMove != null) {
+                    Box(
+                        modifier = Modifier
+                            .size(32.dp)
+                            .clip(RoundedCornerShape(8.dp))
+                            .background(style.subTile)
+                            .clickable { onSideMove(item) },
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Icon(
+                            imageVector = sideMoveIcon,
+                            contentDescription = sideMoveDesc,
+                            tint = style.textSecondary,
+                            modifier = Modifier.size(17.dp),
+                        )
+                    }
+                }
                 Switch(
                     checked = isOn,
                     onCheckedChange = { onToggle(item) },

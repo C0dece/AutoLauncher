@@ -58,6 +58,8 @@ class SettingsRepository(private val context: Context) {
         val GRID_PRESET = stringPreferencesKey("grid_preset")
         val STATUS_ITEMS = stringSetPreferencesKey("status_items")
         val STATUS_ORDER = stringPreferencesKey("status_order")
+        val STATUS_LEFT_ORDER = stringPreferencesKey("status_left_order")
+        val STATUS_RIGHT_ORDER = stringPreferencesKey("status_right_order")
         val SHADE_TILES_ENABLED = stringSetPreferencesKey("shade_tiles_enabled")
         val SHADE_TILES_ORDER = stringPreferencesKey("shade_tiles_order")
         val DEFAULT_NAV_PACKAGE = stringPreferencesKey("default_nav_package")
@@ -112,6 +114,8 @@ class SettingsRepository(private val context: Context) {
             prefs[Keys.GRID_PRESET] = updated.gridPreset.name
             prefs[Keys.STATUS_ITEMS] = updated.statusBarItems.map { it.name }.toSet()
             prefs[Keys.STATUS_ORDER] = json.encodeToString(updated.statusBarOrder.map { it.name })
+            prefs[Keys.STATUS_LEFT_ORDER] = json.encodeToString(updated.statusBarLeftOrder.map { it.name })
+            prefs[Keys.STATUS_RIGHT_ORDER] = json.encodeToString(updated.statusBarRightOrder.map { it.name })
             prefs[Keys.SHADE_TILES_ENABLED] = updated.shadeTilesEnabled.map { it.name }.toSet()
             prefs[Keys.SHADE_TILES_ORDER] = json.encodeToString(updated.shadeTilesOrder.map { it.name })
             prefs[Keys.DEFAULT_NAV_PACKAGE] = updated.defaultNavPackage
@@ -154,6 +158,26 @@ class SettingsRepository(private val context: Context) {
             ?.distinct()
             ?.let { parsed -> parsed + LauncherSettings.DEFAULT_STATUS_BAR_ORDER.filterNot { it in parsed } }
             ?: default.statusBarOrder
+        val rawLeft = prefs[Keys.STATUS_LEFT_ORDER]
+            ?.let { raw -> runCatching { json.decodeFromString<List<String>>(raw) }.getOrNull() }
+            ?.mapNotNull { runCatching { StatusBarItem.valueOf(it) }.getOrNull() }
+            ?.distinct()
+        val rawRight = prefs[Keys.STATUS_RIGHT_ORDER]
+            ?.let { raw -> runCatching { json.decodeFromString<List<String>>(raw) }.getOrNull() }
+            ?.mapNotNull { runCatching { StatusBarItem.valueOf(it) }.getOrNull() }
+            ?.distinct()
+        val statusLeftOrder: List<StatusBarItem>
+        val statusRightOrder: List<StatusBarItem>
+        if (rawLeft != null || rawRight != null) {
+            val leftBase = rawLeft ?: emptyList()
+            val rightBase = (rawRight ?: emptyList()).filterNot { it in leftBase }
+            val assigned = (leftBase + rightBase).toSet()
+            statusLeftOrder = leftBase + LauncherSettings.DEFAULT_STATUS_BAR_LEFT_ORDER.filterNot { it in assigned }
+            statusRightOrder = rightBase + LauncherSettings.DEFAULT_STATUS_BAR_RIGHT_ORDER.filterNot { it in assigned }
+        } else {
+            statusLeftOrder = default.statusBarLeftOrder
+            statusRightOrder = default.statusBarRightOrder
+        }
         val shadeTilesEnabled = prefs[Keys.SHADE_TILES_ENABLED]
             ?.mapNotNull { runCatching { ShadeTileItem.valueOf(it) }.getOrNull() }
             ?.toSet()
@@ -194,6 +218,8 @@ class SettingsRepository(private val context: Context) {
             gridPreset = grid,
             statusBarItems = statusItems,
             statusBarOrder = statusOrder,
+            statusBarLeftOrder = statusLeftOrder,
+            statusBarRightOrder = statusRightOrder,
             shadeTilesEnabled = shadeTilesEnabled,
             shadeTilesOrder = shadeTilesOrder,
             defaultNavPackage = prefs[Keys.DEFAULT_NAV_PACKAGE] ?: default.defaultNavPackage,
