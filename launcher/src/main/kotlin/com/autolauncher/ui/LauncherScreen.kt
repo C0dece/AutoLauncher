@@ -979,28 +979,8 @@ fun LauncherScreen(
         when (settings.dockPosition) {
             DockPosition.RIGHT -> Row(modifier = Modifier.fillMaxSize()) {
                 mainContent(Modifier.weight(1f))
-                if (dockOverlayActive) {
-                    // Узкая панель задач AlwaysOnDockService (58.dp) — сдвигаем контент, как панель задач Windows
-                    Spacer(modifier = Modifier.width(DockController.DOCK_WIDTH_DP.dp).fillMaxHeight())
-                } else {
-                    LauncherDock(
-                        vertical = true,
-                        dockPackages = settings.dockPackages,
-                        activeDrawer = showAppDrawer,
-                        activeRecents = showRecents,
-                        activeSplit = splitModeActive,
-                        activeSettings = showSettings,
-                        onHome = dockHome,
-                        onBack = handleBack,
-                        onRecents = handleRecents,
-                        onMaps = openMapsFromDock,
-                        onMusic = openMusicFromDock,
-                        onContacts = openContactsFromDock,
-                        onCall = openDialerFromDock,
-                        onSplit = { showSettings = false; showAppDrawer = false; showRecents = false; showLogbook = false; toggleSplitScreen() },
-                        onSettings = { showAppDrawer = false; showRecents = false; showLogbook = false; showSettings = !showSettings },
-                    )
-                }
+                // Всегда резервируем ширину под AlwaysOnDockService (58.dp), чтобы старый LauncherDock не мигал при загрузке.
+                Spacer(modifier = Modifier.width(DockController.DOCK_WIDTH_DP.dp).fillMaxHeight())
             }
 
             DockPosition.LEFT -> Row(modifier = Modifier.fillMaxSize()) {
