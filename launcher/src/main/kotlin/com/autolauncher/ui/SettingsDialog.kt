@@ -1252,6 +1252,7 @@ private fun <T> ReorderableToggleList(
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun SystemAndAboutTab(
     settings: LauncherSettings,
@@ -1361,6 +1362,25 @@ private fun SystemAndAboutTab(
     HorizontalDivider(color = style.border)
     var confirmReboot by remember { mutableStateOf(false) }
     val rebootScope = rememberCoroutineScope()
+    SectionTitle("Системные приложения Teyes")
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        listOf(
+            com.autolauncher.core.util.TeyesSystemApps.SETTINGS,
+            com.autolauncher.core.util.TeyesSystemApps.CANBUS,
+            com.autolauncher.core.util.TeyesSystemApps.STEER,
+            com.autolauncher.core.util.TeyesSystemApps.EQUALIZER,
+            com.autolauncher.core.util.TeyesSystemApps.ANDROID_SETTINGS,
+        ).forEach { target ->
+            OutlinedButton(
+                onClick = { com.autolauncher.core.util.TeyesSystemApps.launch(context, target) },
+            ) {
+                Text(target.label, color = style.textPrimary)
+            }
+        }
+    }
+
+    HorizontalDivider(color = style.border)
+
     Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.SpaceBetween,
