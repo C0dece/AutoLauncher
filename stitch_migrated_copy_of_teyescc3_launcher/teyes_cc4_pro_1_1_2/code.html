@@ -1,0 +1,289 @@
+<!DOCTYPE html><html class="dark" lang="ru"><head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Teyes CC4 Pro — Сплит-скрин (Два окна)</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto+Flex:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+  <style data-stitch-css-vh="a2195c0721a14d98===
+    * { box-sizing: border-box; user-select: none; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0; padding: 0; width: 100%; height: 100vh; overflow: hidden;
+      font-family: &#39;Roboto Flex&#39;, system-ui, sans-serif; color: #F8FAFC;
+      background-color: #0F1115;
+    }
+    .cc4-wallpaper {
+      background:
+        radial-gradient(ellipse 75% 45% at 50% 0%, rgba(56, 189, 248, 0.12) 0%, transparent 65%),
+        linear-gradient(180deg, #0F1115 0%, #141820 100%);
+    }
+    .cc4-glass {
+      background: rgba(24, 28, 36, 0.72);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      border-radius: 24px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.36);
+    }
+    .cc4-pill {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+    }
+    .material-symbols-outlined { font-variation-settings: &#39;FILL&#39; 0, &#39;wght&#39; 400, &#39;GRAD&#39; 0, &#39;opsz&#39; 24; }
+    .icon-filled { font-variation-settings: &#39;FILL&#39; 1, &#39;wght&#39; 400, &#39;GRAD&#39; 0, &#39;opsz&#39; 24; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+  ">
+    * { box-sizing: border-box; user-select: none; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0; padding: 0; width: 100%; height: 1024px; overflow: hidden;
+      font-family: 'Roboto Flex', system-ui, sans-serif; color: #F8FAFC;
+      background-color: #0F1115;
+    }
+    .cc4-wallpaper {
+      background:
+        radial-gradient(ellipse 75% 45% at 50% 0%, rgba(56, 189, 248, 0.12) 0%, transparent 65%),
+        linear-gradient(180deg, #0F1115 0%, #141820 100%);
+    }
+    .cc4-glass {
+      background: rgba(24, 28, 36, 0.72);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      border-radius: 24px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.36);
+    }
+    .cc4-pill {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+    }
+    .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+    .icon-filled { font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+  </style>
+</head>
+<body class="cc4-wallpaper relative flex flex-col justify-between">
+
+  <!-- 1. Top Status Bar (72px 9-inch automotive scale) -->
+  <header class="w-full h-[72px] px-6 flex items-center justify-between shrink-0 z-20">
+    <div class="flex items-center gap-3">
+      <button class="px-5 h-12 rounded-full cc4-pill flex items-center gap-2 text-[18px] font-semibold text-slate-100 hover:bg-white/20 transition-colors">
+        <span class="material-symbols-outlined text-[24px] text-slate-300">tab</span>
+        <span>Карты</span>
+      </button>
+      <button class="px-5 h-12 rounded-full cc4-pill flex items-center text-[18px] font-semibold text-slate-100 hover:bg-white/20 transition-colors">
+        <span>Настройки</span>
+      </button>
+      <button class="px-5 h-12 rounded-full cc4-pill flex items-center text-[18px] font-semibold text-slate-100 hover:bg-white/20 transition-colors">
+        <span>Я.Музыка</span>
+      </button>
+    </div>
+
+    <div class="flex items-center gap-5 text-slate-100">
+      <div class="flex items-center gap-2 text-[20px] font-semibold">
+        <span class="material-symbols-outlined text-[26px] text-slate-200 icon-filled">cloud</span>
+        <span class="tabular-nums">7°C</span>
+      </div>
+      <span class="material-symbols-outlined text-[26px] text-slate-300">bluetooth_disabled</span>
+      <span class="material-symbols-outlined text-[26px] text-slate-300">signal_cellular_alt</span>
+      <div class="relative flex items-center">
+        <span class="material-symbols-outlined text-[26px] text-slate-100">wifi</span>
+        <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 absolute -bottom-0.5 -right-0.5"></span>
+      </div>
+      <button class="px-5 h-12 rounded-full cc4-pill flex items-center gap-2 text-[18px] font-semibold tabular-nums">
+        <span class="material-symbols-outlined text-[24px] icon-filled">volume_up</span>
+        <span>12</span>
+        <span class="material-symbols-outlined text-[22px] text-slate-300">keyboard_arrow_down</span>
+      </button>
+      <span class="text-[26px] font-semibold tracking-tight tabular-nums pl-1">01:52</span>
+    </div>
+  </header>
+
+  <!-- 2. Main Split-Screen Workspace -->
+  <div class="flex-1 flex items-stretch px-5 pb-2 pt-1 gap-4 overflow-hidden">
+
+    <!-- Two Side-by-Side Embedded Windows -->
+    <main class="flex-1 grid grid-cols-2 gap-4 h-full pb-1.5">
+
+      <!-- LEFT WINDOW: Яндекс Навигатор (Заправка / Выбор колонки) -->
+      <section class="cc4-glass flex overflow-hidden">
+        <!-- App Content -->
+        <div class="flex-1 p-7 flex flex-col items-center justify-between bg-[#0E1014]">
+          <div class="w-full flex items-center justify-between text-slate-400 text-[15px] font-medium">
+            <span>Яндекс Заправки</span>
+            <span>АЗС №42</span>
+          </div>
+
+          <!-- Attendant + Fuel Pumps -->
+          <div class="flex items-center justify-center gap-10 w-full my-auto">
+            <div class="px-5 py-6 rounded-[36px] border border-white/15 bg-white/[0.03] flex flex-col items-center gap-3">
+              <div class="w-16 h-16 rounded-full bg-emerald-500/20 border border-emerald-400/40 flex items-center justify-center">
+                <span class="material-symbols-outlined text-[38px] text-emerald-400 icon-filled">local_gas_station</span>
+              </div>
+              <div class="text-center text-[15px] font-medium text-slate-200 leading-tight">Есть<br>заправщик</div>
+            </div>
+
+            <div class="flex items-center gap-9 text-center">
+              <div>
+                <div class="text-[42px] font-bold text-white leading-none">1</div>
+                <div class="text-[15px] text-slate-400 mt-3 space-y-1">
+                  <div>92</div><div>95</div><div>95+</div><div>ДТ</div>
+                </div>
+              </div>
+              <div>
+                <div class="text-[42px] font-bold text-white leading-none">2</div>
+                <div class="text-[15px] text-slate-400 mt-3 space-y-1">
+                  <div>92</div><div>95</div><div>95+</div><div>ДТ</div>
+                </div>
+              </div>
+              <div>
+                <div class="text-[42px] font-bold text-white leading-none">3</div>
+                <div class="text-[15px] text-slate-400 mt-3 space-y-1">
+                  <div>92</div><div>95</div><div>95+</div><div>ДТ</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Top-down car icon + Prompt -->
+          <div class="flex flex-col items-center gap-3">
+            <div class="w-12 h-24 rounded-2xl bg-white/90 text-slate-900 flex items-center justify-center shadow-lg">
+              <span class="material-symbols-outlined text-[36px] icon-filled">directions_car</span>
+            </div>
+            <div class="text-[19px] text-slate-300 font-medium">Выберите колонку</div>
+          </div>
+        </div>
+
+        <!-- Per-Window Right Floating Mini Sidebar -->
+        <div class="w-[68px] bg-white/[0.04] border-l border-white/[0.08] py-4 flex flex-col items-center justify-between shrink-0">
+          <div class="flex flex-col items-center gap-3">
+            <button class="w-11 h-11 rounded-full hover:bg-white/10 flex items-center justify-center text-slate-300">
+              <span class="material-symbols-outlined text-[24px]">last_page</span>
+            </button>
+            <button class="w-11 h-11 rounded-full hover:bg-white/10 flex items-center justify-center text-slate-300">
+              <span class="material-symbols-outlined text-[24px]">open_in_full</span>
+            </button>
+            <button class="w-11 h-11 rounded-full hover:bg-white/10 flex items-center justify-center text-slate-300">
+              <span class="material-symbols-outlined text-[24px]">chevron_left</span>
+            </button>
+          </div>
+          <div class="flex flex-col items-center gap-3">
+            <button class="w-12 h-12 rounded-full bg-slate-800 border border-white/20 flex items-center justify-center text-sky-400">
+              <span class="material-symbols-outlined text-[24px]">camera</span>
+            </button>
+            <button class="w-12 h-12 rounded-full bg-gradient-to-br from-pink-500 to-indigo-500 flex items-center justify-center text-white">
+              <span class="material-symbols-outlined text-[24px]">graphic_eq</span>
+            </button>
+            <button class="w-12 h-12 rounded-full bg-[#16181D] border border-white/15 flex items-center justify-center text-yellow-400">
+              <span class="material-symbols-outlined text-[24px]">music_note</span>
+            </button>
+            <button class="w-12 h-12 rounded-full bg-white flex items-center justify-center text-amber-500">
+              <span class="material-symbols-outlined text-[26px] icon-filled">near_me</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- RIGHT WINDOW: YouTube / Media Video Card -->
+      <section class="cc4-glass flex overflow-hidden">
+        <!-- App Content -->
+        <div class="flex-1 bg-[#14171D] p-6 flex flex-col justify-between relative">
+          <!-- Top Bar -->
+          <div class="flex items-center justify-between">
+            
+            
+          </div>
+
+          <!-- Center Video Preview Area -->
+          <div class="my-auto flex flex-col items-center text-center gap-3.5">
+            <div class="w-22 h-22 rounded-full bg-white/10 border border-white/20 flex items-center justify-center text-white p-5">
+              <span class="material-symbols-outlined text-[46px] icon-filled">play_arrow</span>
+            </div>
+            <div class="text-[20px] font-bold text-white">Видеоплеер / Shorts</div>
+            <div class="text-[15px] text-slate-400">Окно приложения 2 (1:1 сплит)</div>
+          </div>
+
+          <!-- Right engagement column + bottom nav -->
+          <div class="flex items-center justify-between pt-3 border-t border-white/10 text-slate-300 text-[14px]">
+            <div class="flex flex-col items-center gap-1">
+              <span class="material-symbols-outlined text-[24px]">home</span>
+              <span>Главная</span>
+            </div>
+            <div class="flex flex-col items-center gap-1 text-white">
+              <span class="material-symbols-outlined text-[24px] icon-filled">bolt</span>
+              <span>Shorts</span>
+            </div>
+            <div class="flex flex-col items-center gap-1">
+              <span class="material-symbols-outlined text-[24px]">subscriptions</span>
+              <span>Подписки</span>
+            </div>
+            <div class="flex flex-col items-center gap-1">
+              <span class="material-symbols-outlined text-[24px]">person</span>
+              <span>Вы</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Per-Window Right Floating Mini Sidebar -->
+        <div class="w-[68px] bg-white/[0.04] border-l border-white/[0.08] py-4 flex flex-col items-center justify-between shrink-0">
+          <div class="flex flex-col items-center gap-3">
+            <button class="w-11 h-11 rounded-full hover:bg-white/10 flex items-center justify-center text-slate-300">
+              <span class="material-symbols-outlined text-[24px]">last_page</span>
+            </button>
+            <button class="w-11 h-11 rounded-full hover:bg-white/10 flex items-center justify-center text-slate-300">
+              <span class="material-symbols-outlined text-[24px]">open_in_full</span>
+            </button>
+            <button class="w-11 h-11 rounded-full hover:bg-white/10 flex items-center justify-center text-slate-300">
+              <span class="material-symbols-outlined text-[24px]">chevron_left</span>
+            </button>
+          </div>
+          <div class="flex flex-col items-center gap-3">
+            <button class="w-12 h-12 rounded-full bg-white flex items-center justify-center text-sky-500">
+              <span class="material-symbols-outlined text-[24px] icon-filled">play_arrow</span>
+            </button>
+            <button class="w-12 h-12 rounded-full bg-white flex items-center justify-center text-emerald-600">
+              <span class="material-symbols-outlined text-[24px] icon-filled">location_on</span>
+            </button>
+            <button class="w-12 h-12 rounded-full bg-[#FF0000] ring-2 ring-white/50 flex items-center justify-center text-white">
+              <span class="material-symbols-outlined text-[24px] icon-filled">play_arrow</span>
+            </button>
+            <button class="w-12 h-12 rounded-full bg-slate-800 border border-white/20 flex items-center justify-center text-sky-400">
+              <span class="material-symbols-outlined text-[24px]">camera</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Universal Right-Side Functional Dock (132px wide, 3 System + 4 App Slots + 2 Utility) -->
+    <aside class="w-[132px] shrink-0 cc4-glass !rounded-[28px] py-3 px-2.5 flex flex-col items-center justify-between shadow-2xl">
+      <div class="flex flex-col items-center gap-1.5 w-full">
+        <button class="w-full py-2 rounded-[18px] bg-white/[0.06] hover:bg-white/15 border border-white/[0.06] flex flex-col items-center gap-1 text-slate-200 transition-all"><span class="material-symbols-outlined text-[32px]">home</span><span class="text-[15px] font-semibold leading-none">Домой</span></button>
+        <button class="w-full py-2 rounded-[18px] bg-white/[0.06] hover:bg-white/15 border border-white/[0.06] flex flex-col items-center gap-1 text-slate-200 transition-all"><span class="material-symbols-outlined text-[32px]">arrow_back</span><span class="text-[15px] font-semibold leading-none">Назад</span></button>
+        <button class="w-full py-2 rounded-[18px] bg-white/[0.06] hover:bg-white/15 border border-white/[0.06] flex flex-col items-center gap-1 text-slate-200 transition-all"><span class="material-symbols-outlined text-[32px]">filter_none</span><span class="text-[15px] font-semibold leading-none">Задачи</span></button>
+      </div>
+      <div class="w-20 h-[1px] bg-white/15"></div>
+      <div class="flex flex-col items-center gap-1.5 w-full">
+        <button class="w-full py-2 rounded-[18px] bg-white/[0.06] hover:bg-white/15 border border-white/[0.06] flex flex-col items-center gap-1 text-slate-200 transition-all"><span class="material-symbols-outlined text-[32px]">map</span><span class="text-[15px] font-semibold leading-none">Карты</span></button>
+        <button class="w-full py-2 rounded-[18px] bg-white/[0.06] hover:bg-white/15 border border-white/[0.06] flex flex-col items-center gap-1 text-slate-200 transition-all"><span class="material-symbols-outlined text-[32px]">music_note</span><span class="text-[15px] font-semibold leading-none">Музыка</span></button>
+        <button class="w-full py-2 rounded-[18px] bg-white/[0.06] hover:bg-white/15 border border-white/[0.06] flex flex-col items-center gap-1 text-slate-200 transition-all"><span class="material-symbols-outlined text-[32px]">contacts</span><span class="text-[15px] font-semibold leading-none">Контакты</span></button>
+        <button class="w-full py-2 rounded-[18px] bg-white/[0.06] hover:bg-white/15 border border-white/[0.06] flex flex-col items-center gap-1 text-slate-200 transition-all"><span class="material-symbols-outlined text-[32px]">call</span><span class="text-[15px] font-semibold leading-none">Вызов</span></button>
+      </div>
+      <div class="w-20 h-[1px] bg-white/15"></div>
+      <div class="flex flex-col items-center gap-1.5 w-full">
+        <button class="w-full py-2 rounded-[18px] bg-sky-500/25 border border-sky-400/50 text-sky-200 flex flex-col items-center gap-1 shadow transition-all"><span class="material-symbols-outlined text-[32px]">splitscreen</span><span class="text-[15px] font-bold leading-none">Сплит</span></button>
+        <button class="w-full py-2 rounded-[18px] bg-white/[0.06] hover:bg-white/15 border border-white/[0.06] flex flex-col items-center gap-1 text-slate-200 transition-all"><span class="material-symbols-outlined text-[32px]">settings</span><span class="text-[15px] font-semibold leading-none">Настр.</span></button>
+      </div>
+    </aside>
+  </div>
+
+  <!-- 3. Bottom Page Dots -->
+  <footer class="w-full h-[22px] flex items-center justify-center gap-2 shrink-0 pb-1">
+    <span class="w-2.5 h-2.5 rounded-full bg-white/35"></span>
+    <span class="w-2.5 h-2.5 rounded-full bg-white"></span>
+    <span class="w-2.5 h-2.5 rounded-full bg-white/35"></span>
+  </footer>
+
+
+
+</body></html>

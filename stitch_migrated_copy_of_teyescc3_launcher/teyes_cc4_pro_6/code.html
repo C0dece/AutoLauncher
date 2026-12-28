@@ -1,0 +1,244 @@
+<!DOCTYPE html><html class="dark" lang="ru"><head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Teyes CC4 Pro — Настройки: Сетка и док</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto+Flex:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+  <style data-stitch-css-vh="e1d0f0be389c08aa===
+    * { box-sizing: border-box; user-select: none; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0; padding: 0; width: 100%; height: 100vh; overflow: hidden;
+      font-family: &#39;Roboto Flex&#39;, system-ui, sans-serif; color: #F8FAFC;
+      background-color: #0F1115;
+    }
+    .cc4-wallpaper {
+      background:
+        radial-gradient(ellipse 75% 45% at 50% 0%, rgba(56, 189, 248, 0.12) 0%, transparent 65%),
+        linear-gradient(180deg, #0F1115 0%, #141820 100%);
+    }
+    .cc4-glass {
+      background: rgba(24, 28, 36, 0.72);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      border-radius: 24px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.36);
+    }
+    .cc4-pill { background: rgba(255, 255, 255, 0.09); border: 1px solid rgba(255, 255, 255, 0.07); }
+    .toggle-pill { width: 68px; height: 36px; border-radius: 999px; position: relative; transition: all 0.2s ease; cursor: pointer; shrink: 0; }
+    .toggle-pill::after { content: &#39;&#39;; position: absolute; top: 3px; left: 3px; width: 30px; height: 30px; border-radius: 50%; background: #fff; transition: transform 0.2s ease; }
+    .toggle-pill.on { background: #38BDF8; }
+    .toggle-pill.on::after { transform: translateX(32px); }
+    .toggle-pill.off { background: rgba(255, 255, 255, 0.16); }
+    .material-symbols-outlined { font-variation-settings: &#39;FILL&#39; 0, &#39;wght&#39; 400, &#39;GRAD&#39; 0, &#39;opsz&#39; 24; }
+    .icon-filled { font-variation-settings: &#39;FILL&#39; 1, &#39;wght&#39; 400, &#39;GRAD&#39; 0, &#39;opsz&#39; 24; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+  ">
+    * { box-sizing: border-box; user-select: none; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0; padding: 0; width: 100%; height: 1024px; overflow: hidden;
+      font-family: 'Roboto Flex', system-ui, sans-serif; color: #F8FAFC;
+      background-color: #0F1115;
+    }
+    .cc4-wallpaper {
+      background:
+        radial-gradient(ellipse 75% 45% at 50% 0%, rgba(56, 189, 248, 0.12) 0%, transparent 65%),
+        linear-gradient(180deg, #0F1115 0%, #141820 100%);
+    }
+    .cc4-glass {
+      background: rgba(24, 28, 36, 0.72);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      border-radius: 24px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.36);
+    }
+    .cc4-pill { background: rgba(255, 255, 255, 0.09); border: 1px solid rgba(255, 255, 255, 0.07); }
+    .toggle-pill { width: 68px; height: 36px; border-radius: 999px; position: relative; transition: all 0.2s ease; cursor: pointer; shrink: 0; }
+    .toggle-pill::after { content: ''; position: absolute; top: 3px; left: 3px; width: 30px; height: 30px; border-radius: 50%; background: #fff; transition: transform 0.2s ease; }
+    .toggle-pill.on { background: #38BDF8; }
+    .toggle-pill.on::after { transform: translateX(32px); }
+    .toggle-pill.off { background: rgba(255, 255, 255, 0.16); }
+    .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+    .icon-filled { font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+  </style>
+</head>
+<body class="cc4-wallpaper relative flex flex-col justify-between">
+
+  <!-- Top Status Bar (72px 9-inch automotive scale) -->
+  <header class="w-full h-[72px] px-6 flex items-center justify-between shrink-0 z-20">
+    <div class="flex items-center gap-3">
+      <button class="px-5 h-12 rounded-full bg-sky-500/20 border border-sky-400/50 flex items-center gap-2.5 text-[18px] font-semibold text-white">
+        <span class="material-symbols-outlined text-[24px] text-sky-400">settings</span>
+        <span>Настройки</span>
+      </button>
+      <button class="px-5 h-12 rounded-full cc4-pill flex items-center text-[18px] font-semibold text-slate-100 hover:bg-white/15 transition-colors"><span>Я.Музыка</span></button>
+      <button class="px-5 h-12 rounded-full cc4-pill flex items-center text-[18px] font-semibold text-slate-100 hover:bg-white/15 transition-colors"><span>Я.Навигатор</span></button>
+    </div>
+    <div class="flex items-center gap-5 text-slate-100">
+      <div class="flex items-center gap-2 text-[20px] font-semibold"><span class="material-symbols-outlined text-[26px] text-slate-200 icon-filled">cloud</span><span class="tabular-nums">7°C</span></div>
+      <span class="material-symbols-outlined text-[26px] text-slate-300">bluetooth_connected</span>
+      <span class="material-symbols-outlined text-[26px] text-slate-300">signal_cellular_alt</span>
+      <div class="relative flex items-center"><span class="material-symbols-outlined text-[26px] text-slate-100">wifi</span><span class="w-2.5 h-2.5 rounded-full bg-emerald-400 absolute -bottom-0.5 -right-0.5"></span></div>
+      <button class="px-5 h-12 rounded-full cc4-pill flex items-center gap-2 text-[18px] font-semibold tabular-nums"><span class="material-symbols-outlined text-[24px] icon-filled">volume_up</span><span>12</span><span class="material-symbols-outlined text-[22px] text-slate-300">keyboard_arrow_down</span></button>
+      <span class="text-[26px] font-semibold tracking-tight tabular-nums pl-1">01:55</span>
+    </div>
+  </header>
+
+  <!-- Main Settings Shell -->
+  <div class="flex-1 flex items-stretch px-5 pb-3.5 pt-1 gap-4 overflow-hidden">
+
+    <!-- Left Category Rail (320px) -->
+    <nav class="w-[320px] shrink-0 cc4-glass p-4 flex flex-col justify-between">
+      <div class="flex flex-col gap-2">
+        <div class="px-3 py-1 text-[14px] font-semibold uppercase tracking-wider text-slate-400">Настройки CC4 Pro</div>
+        <button class="w-full px-4 py-4 rounded-2xl hover:bg-white/[0.06] flex items-center gap-3.5 text-slate-300 text-left"><span class="material-symbols-outlined text-[28px]">palette</span><span class="text-[18px] font-medium">Внешний вид</span></button>
+        <button class="w-full px-4 py-4 rounded-2xl bg-sky-500/20 border border-sky-400/50 flex items-center gap-3.5 text-white text-left"><span class="material-symbols-outlined text-[28px] text-sky-400 icon-filled">grid_view</span><span class="text-[18px] font-semibold">Сетка и док</span></button>
+        <button class="w-full px-4 py-4 rounded-2xl hover:bg-white/[0.06] flex items-center gap-3.5 text-slate-300 text-left"><span class="material-symbols-outlined text-[28px]">vertical_align_top</span><span class="text-[18px] font-medium">Шторка и панель</span></button>
+        <button class="w-full px-4 py-4 rounded-2xl hover:bg-white/[0.06] flex items-center gap-3.5 text-slate-300 text-left"><span class="material-symbols-outlined text-[28px]">directions_car</span><span class="text-[18px] font-medium">Авто и OBD2</span></button>
+        <button class="w-full px-4 py-4 rounded-2xl hover:bg-white/[0.06] flex items-center gap-3.5 text-slate-300 text-left"><span class="material-symbols-outlined text-[28px]">equalizer</span><span class="text-[18px] font-medium">Звук и Навигация</span></button>
+        <button class="w-full px-4 py-4 rounded-2xl hover:bg-white/[0.06] flex items-center gap-3.5 text-slate-300 text-left"><span class="material-symbols-outlined text-[28px]">memory</span><span class="text-[18px] font-medium">Система и память</span></button>
+      </div>
+      <div class="px-4 py-3 rounded-2xl bg-[#1B1F27] border border-white/[0.07] text-[15px] text-slate-400">
+        Сетка 12×6 · Правый док RHD<br><span class="text-slate-200 font-medium">Экран 9&#34; · 1600×900</span>
+      </div>
+    </nav>
+
+    <!-- Right Content Panel (Packed cleanly from top, zero dead gaps) -->
+    <main class="flex-1 cc4-glass p-6 flex flex-col gap-3.5 overflow-y-auto">
+      <div class="flex items-center justify-between gap-4 shrink-0">
+        <div>
+          <h1 class="text-[28px] font-semibold text-white leading-tight">Сетка рабочего стола и док-панель</h1>
+          <p class="text-[16px] text-slate-400 mt-0.5">Настройка плотности ячеек, расположения бокового дока и жестов</p>
+        </div>
+        <button class="px-5 py-3.5 rounded-2xl bg-sky-500/20 border border-sky-400/50 text-[16px] font-semibold text-sky-200 flex items-center gap-2 shrink-0">
+          <span class="material-symbols-outlined text-[24px]">dashboard_customize</span>
+          <span>Конструктор сетки</span>
+        </button>
+      </div>
+
+      <!-- Grid Size & Dock Position -->
+      <div class="grid grid-cols-2 gap-4 shrink-0">
+        <div class="rounded-2xl bg-white/[0.05] border border-white/10 p-4 flex flex-col gap-3">
+          <div class="text-[19px] font-semibold text-white">Плотность квадратной сетки</div>
+          <div class="grid grid-cols-3 gap-3">
+            <button class="py-3.5 rounded-xl bg-white/[0.06] border border-white/10 flex flex-col items-center gap-1 text-slate-300">
+              <span class="text-[20px] font-bold">10 × 5</span>
+              <span class="text-[14px] text-slate-400">Крупная</span>
+            </button>
+            <button class="py-3.5 rounded-xl bg-sky-500/25 border border-sky-400/60 flex flex-col items-center gap-1 text-white">
+              <span class="text-[20px] font-bold">12 × 6</span>
+              <span class="text-[14px] text-sky-200">Стандарт CC4</span>
+            </button>
+            <button class="py-3.5 rounded-xl bg-white/[0.06] border border-white/10 flex flex-col items-center gap-1 text-slate-300">
+              <span class="text-[20px] font-bold">14 × 7</span>
+              <span class="text-[14px] text-slate-400">Компактная</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="rounded-2xl bg-white/[0.05] border border-white/10 p-4 flex flex-col gap-3">
+          <div class="text-[19px] font-semibold text-white">Расположение док-панели</div>
+          <div class="grid grid-cols-3 gap-3">
+            <button class="py-3.5 rounded-xl bg-white/[0.06] border border-white/10 flex flex-col items-center gap-1.5 text-slate-300">
+              <span class="material-symbols-outlined text-[26px]">dock_to_right</span>
+              <span class="text-[15px] font-medium">Слева (LHD)</span>
+            </button>
+            <button class="py-3.5 rounded-xl bg-sky-500/25 border border-sky-400/60 flex flex-col items-center gap-1.5 text-white">
+              <span class="material-symbols-outlined text-[26px] text-sky-300">dock_to_left</span>
+              <span class="text-[15px] font-semibold">Справа (RHD)</span>
+            </button>
+            <button class="py-3.5 rounded-xl bg-white/[0.06] border border-white/10 flex flex-col items-center gap-1.5 text-slate-300">
+              <span class="material-symbols-outlined text-[26px]">dock_to_bottom</span>
+              <span class="text-[15px] font-medium">Снизу</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Dock Style & Recent Apps -->
+      <div class="grid grid-cols-2 gap-4 shrink-0">
+        <div class="rounded-2xl bg-white/[0.05] border border-white/10 p-4 flex items-center justify-between gap-4">
+          <div>
+            <div class="text-[18px] font-semibold text-white">Подписи иконок в доке</div>
+            <div class="text-[15px] text-slate-400 mt-0.5">Показывать названия под кнопками справа</div>
+          </div>
+          <div class="toggle-pill on" onclick="this.classList.toggle(&#39;on&#39;);this.classList.toggle(&#39;off&#39;);"></div>
+        </div>
+
+        <div class="rounded-2xl bg-white/[0.05] border border-white/10 p-4 flex items-center justify-between gap-4">
+          <div>
+            <div class="text-[18px] font-semibold text-white">Скрывать док в навигации</div>
+            <div class="text-[15px] text-slate-400 mt-0.5">Автоматически освобождать ширину карты</div>
+          </div>
+          <div class="toggle-pill off" onclick="this.classList.toggle(&#39;on&#39;);this.classList.toggle(&#39;off&#39;);"></div>
+        </div>
+      </div>
+
+      <!-- App Drawer Grid & Gestures -->
+      <div class="grid grid-cols-2 gap-4 shrink-0">
+        <div class="rounded-2xl bg-white/[0.05] border border-white/10 p-4 flex items-center justify-between gap-4">
+          <div>
+            <div class="text-[18px] font-semibold text-white">Сетка меню приложений</div>
+            <div class="text-[15px] text-slate-400 mt-0.5">Классическая сетка 8×4 (32 на странице)</div>
+          </div>
+          <span class="px-4 py-2 rounded-xl bg-white/10 text-[16px] font-bold text-sky-300 shrink-0">8 × 4</span>
+        </div>
+
+        <div class="rounded-2xl bg-white/[0.05] border border-white/10 p-4 flex items-center justify-between gap-4">
+          <div>
+            <div class="text-[18px] font-semibold text-white">Жест двумя пальцами вверх</div>
+            <div class="text-[15px] text-slate-400 mt-0.5">Быстрый вызов сплит-скрина</div>
+          </div>
+          <div class="toggle-pill on" onclick="this.classList.toggle(&#39;on&#39;);this.classList.toggle(&#39;off&#39;);"></div>
+        </div>
+      </div>
+
+      <!-- Configurable Dock App Slots & Extra Controls -->
+      <div class="grid grid-cols-2 gap-4 shrink-0">
+        <div class="rounded-2xl bg-white/[0.05] border border-white/10 p-4 flex items-center justify-between gap-4">
+          <div>
+            <div class="text-[18px] font-semibold text-white">Слоты приложений в доке</div>
+            <div class="text-[15px] text-slate-400 mt-0.5">Карты · Музыка · Контакты · Вызов</div>
+          </div>
+          <span class="px-4 py-2 rounded-xl bg-sky-500/20 border border-sky-400/50 text-[15px] font-semibold text-sky-200 shrink-0">Назначить</span>
+        </div>
+
+        <div class="rounded-2xl bg-white/[0.05] border border-white/10 p-4 flex items-center justify-between gap-4">
+          <div>
+            <div class="text-[18px] font-semibold text-white">Цикличная прокрутка экранов</div>
+            <div class="text-[15px] text-slate-400 mt-0.5">Листание рабочих столов по кругу</div>
+          </div>
+          <div class="toggle-pill on" onclick="this.classList.toggle(&#39;on&#39;);this.classList.toggle(&#39;off&#39;);"></div>
+        </div>
+      </div>
+    </main>
+
+    <!-- Universal Right-Side Functional Dock (132px wide, 3 System + 4 App Slots + 2 Utility) -->
+    <aside class="w-[132px] shrink-0 cc4-glass !rounded-[28px] py-3 px-2.5 flex flex-col items-center justify-between shadow-2xl">
+      <div class="flex flex-col items-center gap-1.5 w-full">
+        <button class="w-full py-2 rounded-[18px] bg-white/[0.06] hover:bg-white/15 border border-white/[0.06] flex flex-col items-center gap-1 text-slate-200 transition-all"><span class="material-symbols-outlined text-[32px]">home</span><span class="text-[15px] font-semibold leading-none">Домой</span></button>
+        <button class="w-full py-2 rounded-[18px] bg-white/[0.06] hover:bg-white/15 border border-white/[0.06] flex flex-col items-center gap-1 text-slate-200 transition-all"><span class="material-symbols-outlined text-[32px]">arrow_back</span><span class="text-[15px] font-semibold leading-none">Назад</span></button>
+        <button class="w-full py-2 rounded-[18px] bg-white/[0.06] hover:bg-white/15 border border-white/[0.06] flex flex-col items-center gap-1 text-slate-200 transition-all"><span class="material-symbols-outlined text-[32px]">filter_none</span><span class="text-[15px] font-semibold leading-none">Задачи</span></button>
+      </div>
+      <div class="w-20 h-[1px] bg-white/15"></div>
+      <div class="flex flex-col items-center gap-1.5 w-full">
+        <button class="w-full py-2 rounded-[18px] bg-white/[0.06] hover:bg-white/15 border border-white/[0.06] flex flex-col items-center gap-1 text-slate-200 transition-all"><span class="material-symbols-outlined text-[32px]">map</span><span class="text-[15px] font-semibold leading-none">Карты</span></button>
+        <button class="w-full py-2 rounded-[18px] bg-white/[0.06] hover:bg-white/15 border border-white/[0.06] flex flex-col items-center gap-1 text-slate-200 transition-all"><span class="material-symbols-outlined text-[32px]">music_note</span><span class="text-[15px] font-semibold leading-none">Музыка</span></button>
+        <button class="w-full py-2 rounded-[18px] bg-white/[0.06] hover:bg-white/15 border border-white/[0.06] flex flex-col items-center gap-1 text-slate-200 transition-all"><span class="material-symbols-outlined text-[32px]">contacts</span><span class="text-[15px] font-semibold leading-none">Контакты</span></button>
+        <button class="w-full py-2 rounded-[18px] bg-white/[0.06] hover:bg-white/15 border border-white/[0.06] flex flex-col items-center gap-1 text-slate-200 transition-all"><span class="material-symbols-outlined text-[32px]">call</span><span class="text-[15px] font-semibold leading-none">Вызов</span></button>
+      </div>
+      <div class="w-20 h-[1px] bg-white/15"></div>
+      <div class="flex flex-col items-center gap-1.5 w-full">
+        <button class="w-full py-2 rounded-[18px] bg-white/[0.06] hover:bg-white/15 border border-white/[0.06] flex flex-col items-center gap-1 text-slate-200 transition-all"><span class="material-symbols-outlined text-[32px]">splitscreen</span><span class="text-[15px] font-semibold leading-none">Сплит</span></button>
+        <button class="w-full py-2 rounded-[18px] bg-sky-500/25 border border-sky-400/50 text-sky-200 flex flex-col items-center gap-1 shadow transition-all"><span class="material-symbols-outlined text-[32px] icon-filled">settings</span><span class="text-[15px] font-bold leading-none">Настр.</span></button>
+      </div>
+    </aside>
+
+  </div>
+
+
+
+</body></html>

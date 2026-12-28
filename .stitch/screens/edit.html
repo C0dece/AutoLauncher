@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html class="dark" lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Teyes CC4 Pro — Конструктор сетки (1:1)</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto+Flex:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; user-select: none; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0; padding: 0; width: 100%; height: 100vh; overflow: hidden;
+      font-family: 'Roboto Flex', system-ui, sans-serif; color: #F8FAFC;
+      background-color: #0F1115;
+    }
+    .cc4-wallpaper {
+      background:
+        radial-gradient(ellipse 75% 45% at 50% 0%, rgba(56, 189, 248, 0.12) 0%, transparent 65%),
+        linear-gradient(180deg, #0F1115 0%, #141820 100%);
+    }
+    .cc4-glass {
+      background: rgba(24, 28, 36, 0.72);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      border-radius: 24px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.36);
+    }
+    .grid-cell {
+      border: 1.5px dashed rgba(148, 163, 184, 0.22);
+      background: rgba(255, 255, 255, 0.02);
+      border-radius: 16px;
+      transition: all 0.15s ease;
+    }
+    .grid-cell:hover {
+      border-color: rgba(56, 189, 248, 0.85);
+      background: rgba(56, 189, 248, 0.10);
+      color: #FFFFFF;
+    }
+    .widget-action-bar {
+      position: absolute; top: -11px; right: -10px; z-index: 30;
+      display: flex; align-items: center; gap: 6px;
+    }
+    .w-btn-remove {
+      width: 32px; height: 32px; border-radius: 9999px;
+      background: #EF4444; color: #FFFFFF; border: 2px solid #0F1115;
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.5); cursor: pointer;
+    }
+    .w-btn-replace {
+      width: 32px; height: 32px; border-radius: 9999px;
+      background: #38BDF8; color: #0F1115; border: 2px solid #0F1115;
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.5); cursor: pointer;
+    }
+    .drag-grip {
+      position: absolute; top: 8px; left: 10px; z-index: 20;
+      color: rgba(148, 163, 184, 0.55); cursor: grab;
+    }
+    .cc4-pill {
+      background: rgba(255, 255, 255, 0.09);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+    }
+    .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+    .icon-filled { font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+  </style>
+</head>
+<body class="cc4-wallpaper relative flex flex-col justify-between">
+
+  <!-- 1. Top Status Bar (72px 9-inch automotive scale): Recent Apps on Left -->
+  <header class="w-full h-[72px] px-6 flex items-center justify-between shrink-0 z-20">
+    <div class="flex items-center gap-3">
+      <button class="px-5 h-12 rounded-full cc4-pill flex items-center gap-2 text-[18px] font-semibold text-slate-100 hover:bg-white/15 transition-colors">
+        <span class="material-symbols-outlined text-[24px] text-slate-300">settings</span>
+        <span>Настройки</span>
+      </button>
+      <button class="px-5 h-12 rounded-full cc4-pill flex items-center text-[18px] font-semibold text-slate-100 hover:bg-white/15 transition-colors">
+        <span>Я.Музыка</span>
+      </button>
+      <button class="px-5 h-12 rounded-full cc4-pill flex items-center text-[18px] font-semibold text-slate-100 hover:bg-white/15 transition-colors">
+        <span>Я.Навигатор</span>
+      </button>
+    </div>
+
+    <div class="px-5 h-12 rounded-full bg-sky-400/15 border border-sky-400/35 flex items-center text-[17px] font-semibold text-sky-300">
+      Конструктор · Перетаскивайте виджеты или нажмите «+» в пустой ячейке
+    </div>
+
+    <div class="flex items-center gap-5 text-slate-100">
+      <div class="flex items-center gap-2 text-[20px] font-semibold">
+        <span class="material-symbols-outlined text-[26px] text-slate-200 icon-filled">cloud</span>
+        <span class="tabular-nums">7°C</span>
+      </div>
+      <span class="material-symbols-outlined text-[26px] text-slate-300">wifi</span>
+      <span class="text-[26px] font-semibold tracking-tight tabular-nums">01:49</span>
+    </div>
+  </header>
+
+  <!-- 2. Main Constructor Workspace: True Square 12x6 Grid + Elegant Full-Height Right Dock -->
+  <div class="flex-1 flex items-stretch px-5 py-1 gap-4 overflow-hidden">
+
+    <!-- True 12x6 Square Grid Canvas -->
+    <main class="flex-1 h-full flex items-center justify-center p-3.5 overflow-visible">
+      <div class="relative w-full max-w-[1400px] aspect-[2/1] max-h-full">
+
+        <!-- Background Layer: 72 Uniform 1:1 Square Cells -->
+        <div id="bgSquareGrid" class="absolute inset-0 grid grid-cols-12 grid-rows-6 gap-2.5"></div>
+
+        <!-- Foreground Layer: Active Widgets Snapped to Square Cells -->
+        <div class="relative z-10 w-full h-full grid grid-cols-12 grid-rows-6 gap-2.5 pointer-events-none [&>*]:pointer-events-auto">
+
+          <!-- WIDGET 1: Clock (4 cols x 2 rows) -->
+          <div class="widget-item col-span-4 row-span-2 cc4-glass p-5 relative flex items-center justify-between border-white/15">
+            <span class="drag-grip material-symbols-outlined text-[24px]" title="Переместить">drag_indicator</span>
+            <div class="widget-action-bar">
+              <button class="w-btn-replace" title="Заменить виджет"><span class="material-symbols-outlined text-[20px]">swap_horiz</span></button>
+              <button onclick="removeWidget(this)" class="w-btn-remove" title="Убрать"><span class="material-symbols-outlined text-[20px]">close</span></button>
+            </div>
+            <div class="text-[72px] font-light leading-[0.88] tabular-nums pl-5">01<br/>49</div>
+            <div class="text-right">
+              <div class="text-[23px] font-semibold">пт</div>
+              <div class="text-[22px] text-slate-300 mt-0.5">7 мар.</div>
+            </div>
+          </div>
+
+          <!-- WIDGET 2: Weather (2 cols x 2 rows) -->
+          <div class="widget-item col-span-2 row-span-2 cc4-glass p-4 relative flex flex-col justify-between">
+            <span class="drag-grip material-symbols-outlined text-[24px]" title="Переместить">drag_indicator</span>
+            <div class="widget-action-bar">
+              <button class="w-btn-replace" title="Заменить"><span class="material-symbols-outlined text-[20px]">swap_horiz</span></button>
+              <button onclick="removeWidget(this)" class="w-btn-remove" title="Убрать"><span class="material-symbols-outlined text-[20px]">close</span></button>
+            </div>
+            <div class="flex items-start justify-end gap-3 pt-1">
+              <span class="text-[46px] font-light tabular-nums leading-none">7°</span>
+              <span class="material-symbols-outlined text-[34px] icon-filled">cloud</span>
+            </div>
+            <div class="text-[17px] font-medium truncate text-slate-200">Мелкий дождь</div>
+          </div>
+
+          <!-- Col 7, Rows 1-2: Two clean 1x1 empty square cells -->
+          <div class="col-span-1 row-span-2 grid grid-rows-2 gap-2.5">
+            <button class="grid-cell flex items-center justify-center text-sky-400/75" title="Добавить виджет"><span class="material-symbols-outlined text-[30px]">add</span></button>
+            <button class="grid-cell flex items-center justify-center text-sky-400/75" title="Добавить виджет"><span class="material-symbols-outlined text-[30px]">add</span></button>
+          </div>
+
+          <!-- WIDGET 3: Live OBD2 Tiida HR15DE Telemetry Widget (5 cols x 6 rows) — Selected for Resize / Move -->
+          <div class="widget-item col-span-5 row-span-6 cc4-glass border-[2.5px] border-sky-400 shadow-[0_0_28px_rgba(56,189,248,0.22)] relative flex flex-col justify-between p-6">
+            <span class="drag-grip material-symbols-outlined text-[26px] text-sky-400" title="Переместить">drag_indicator</span>
+            <div class="widget-action-bar">
+              <button class="w-btn-replace" title="Заменить"><span class="material-symbols-outlined text-[20px]">swap_horiz</span></button>
+              <button onclick="removeWidget(this)" class="w-btn-remove" title="Убрать"><span class="material-symbols-outlined text-[20px]">close</span></button>
+            </div>
+
+            <!-- Resize Handles -->
+            <span class="absolute -left-4 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-white text-slate-900 flex items-center justify-center shadow z-20 cursor-ew-resize"><span class="material-symbols-outlined text-[22px]">drag_indicator</span></span>
+            <span class="absolute bottom-[-18px] left-1/2 -translate-x-1/2 w-9 h-9 rounded-full bg-white text-slate-900 flex items-center justify-center shadow z-20 cursor-ns-resize"><span class="material-symbols-outlined text-[22px]">unfold_more</span></span>
+
+            <!-- Real Live Widget Content (WYSIWYG Mode 01 + ATRV) -->
+            <div class="flex items-center justify-between pl-6 pt-1">
+              <div class="flex items-center gap-3">
+                <span class="w-11 h-11 rounded-xl bg-emerald-500/15 border border-emerald-400/35 flex items-center justify-center text-emerald-400">
+                  <span class="material-symbols-outlined text-[26px]">monitoring</span>
+                </span>
+                <div>
+                  <div class="text-[20px] font-semibold text-white leading-tight">OBD Live · HR15DE</div>
+                  <div class="text-[14px] text-emerald-400 leading-tight">USB ELM327 · Mode 01 · 5×6</div>
+                </div>
+              </div>
+              <span class="px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/30 text-[13px] font-semibold text-emerald-300">0 DTC</span>
+            </div>
+
+            <div class="flex items-end justify-between my-1">
+              <div>
+                <div class="text-[64px] font-light text-white leading-none tabular-nums">2 180</div>
+                <div class="text-[14px] text-slate-400 mt-1">Обороты ДВС (01 0C)</div>
+              </div>
+              <div class="text-right">
+                <div class="text-[36px] font-semibold text-sky-400 leading-none tabular-nums">7.4 <span class="text-[16px] text-slate-400 font-normal">л/100</span></div>
+                <div class="text-[14px] text-slate-400 mt-1">Расход (MAF ×1.04)</div>
+              </div>
+            </div>
+
+            <div class="w-full h-2.5 rounded-full bg-[#1B1F27] overflow-hidden">
+              <div class="h-full w-[36%] rounded-full bg-sky-400"></div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3 tabular-nums">
+              <div class="rounded-2xl bg-[#1B1F27] border border-white/[0.07] p-3.5">
+                <div class="text-[13px] text-slate-400">ОЖ ДВС (01 05)</div>
+                <div class="text-[26px] font-semibold text-emerald-400 mt-0.5">88 °C</div>
+              </div>
+              <div class="rounded-2xl bg-[#1B1F27] border border-white/[0.07] p-3.5">
+                <div class="text-[13px] text-slate-400">Бортсеть (ATRV)</div>
+                <div class="text-[26px] font-semibold text-emerald-400 mt-0.5">14.1 В</div>
+              </div>
+              <div class="rounded-2xl bg-[#1B1F27] border border-white/[0.07] p-3.5">
+                <div class="text-[13px] text-slate-400">Дроссель (01 11)</div>
+                <div class="text-[26px] font-semibold text-white mt-0.5">18%</div>
+              </div>
+              <div class="rounded-2xl bg-[#1B1F27] border border-white/[0.07] p-3.5">
+                <div class="text-[13px] text-slate-400">Нагрузка (01 04)</div>
+                <div class="text-[26px] font-semibold text-sky-400 mt-0.5">32%</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- ROW 3: 4 Empty 1x1 Square Cells + Speedometer (1x1) + Bluetooth (2x1) -->
+          <button class="col-span-1 row-span-1 grid-cell flex items-center justify-center text-sky-300/75"><span class="material-symbols-outlined text-[30px]">add</span></button>
+          <button class="col-span-1 row-span-1 grid-cell flex items-center justify-center text-sky-300/75"><span class="material-symbols-outlined text-[30px]">add</span></button>
+          <button class="col-span-1 row-span-1 grid-cell flex items-center justify-center text-sky-300/75"><span class="material-symbols-outlined text-[30px]">add</span></button>
+          <button class="col-span-1 row-span-1 grid-cell flex items-center justify-center text-sky-300/75"><span class="material-symbols-outlined text-[30px]">add</span></button>
+
+          <div class="widget-item col-span-1 row-span-1 cc4-glass relative flex flex-col items-center justify-center">
+            <div class="widget-action-bar">
+              <button onclick="removeWidget(this)" class="w-btn-remove" title="Убрать"><span class="material-symbols-outlined text-[20px]">close</span></button>
+            </div>
+            <div class="text-[34px] font-light leading-none tabular-nums">64</div>
+            <div class="text-[13px] text-slate-400 mt-1">км/ч</div>
+          </div>
+
+          <div class="widget-item col-span-2 row-span-1 cc4-glass px-3.5 relative flex items-center justify-between">
+            <span class="drag-grip material-symbols-outlined text-[20px]">drag_indicator</span>
+            <div class="widget-action-bar">
+              <button class="w-btn-replace" title="Заменить"><span class="material-symbols-outlined text-[20px]">swap_horiz</span></button>
+              <button onclick="removeWidget(this)" class="w-btn-remove" title="Убрать"><span class="material-symbols-outlined text-[20px]">close</span></button>
+            </div>
+            <span class="material-symbols-outlined text-[26px] text-sky-300 ml-5">bluetooth_connected</span>
+            <span class="text-[16px] font-medium truncate">iPhone 15</span>
+          </div>
+
+          <!-- ROWS 4-6: Universal MediaSession Player (4x3) + Empty Cells + 3-App Row (3x2) -->
+          <div class="widget-item col-span-4 row-span-3 cc4-glass p-5 relative flex flex-col justify-between">
+            <span class="drag-grip material-symbols-outlined text-[24px]">drag_indicator</span>
+            <div class="widget-action-bar">
+              <button class="w-btn-replace" title="Заменить виджет"><span class="material-symbols-outlined text-[20px]">swap_horiz</span></button>
+              <button onclick="removeWidget(this)" class="w-btn-remove" title="Убрать"><span class="material-symbols-outlined text-[20px]">close</span></button>
+            </div>
+            <div class="flex items-center gap-3.5 pl-6">
+              <div class="w-14 h-14 rounded-2xl bg-sky-500/20 border border-sky-400/35 flex items-center justify-center text-sky-300 shrink-0"><span class="material-symbols-outlined text-[30px] icon-filled">music_note</span></div>
+              <div class="min-w-0">
+                <div class="text-[20px] font-semibold text-white truncate">Nightcall (Drive Edit)</div>
+                <div class="text-[14px] text-sky-300 truncate">MediaSession · Я.Музыка</div>
+              </div>
+            </div>
+            <div class="w-full h-2 rounded-full bg-white/10 overflow-hidden"><div class="h-full w-[58%] rounded-full bg-sky-400"></div></div>
+            <div class="flex items-center justify-around pt-1">
+              <span class="material-symbols-outlined text-[34px] icon-filled text-slate-200">skip_previous</span>
+              <span class="w-12 h-12 rounded-full bg-sky-500 text-[#05070B] flex items-center justify-center"><span class="material-symbols-outlined text-[32px] icon-filled">pause</span></span>
+              <span class="material-symbols-outlined text-[34px] icon-filled text-slate-200">skip_next</span>
+            </div>
+          </div>
+
+          <button class="col-span-1 row-span-1 grid-cell flex items-center justify-center text-sky-300/75"><span class="material-symbols-outlined text-[30px]">add</span></button>
+          <button class="col-span-1 row-span-1 grid-cell flex items-center justify-center text-sky-300/75"><span class="material-symbols-outlined text-[30px]">add</span></button>
+          <button class="col-span-1 row-span-1 grid-cell flex items-center justify-center text-sky-300/75"><span class="material-symbols-outlined text-[30px]">add</span></button>
+
+          <div class="widget-item col-span-3 row-span-2 cc4-glass p-4 relative flex items-center justify-around">
+            <span class="drag-grip material-symbols-outlined text-[24px]">drag_indicator</span>
+            <div class="widget-action-bar">
+              <button class="w-btn-replace" title="Заменить"><span class="material-symbols-outlined text-[20px]">swap_horiz</span></button>
+              <button onclick="removeWidget(this)" class="w-btn-remove" title="Убрать"><span class="material-symbols-outlined text-[20px]">close</span></button>
+            </div>
+            <div class="w-14 h-14 rounded-2xl bg-sky-500/20 border border-sky-400/35 flex items-center justify-center text-sky-300"><span class="material-symbols-outlined text-[30px] icon-filled">near_me</span></div>
+            <div class="w-14 h-14 rounded-2xl bg-white/10 border border-white/10 flex items-center justify-center text-white"><span class="material-symbols-outlined text-[30px]">equalizer</span></div>
+            <div class="w-14 h-14 rounded-2xl bg-white/10 border border-white/10 flex items-center justify-center text-sky-300"><span class="material-symbols-outlined text-[30px]">public</span></div>
+          </div>
+
+        </div>
+      </div>
+    </main>
+
+    <!-- Universal Right-Side Functional Dock (132px wide, 3 System + 4 App Slots + 2 Utility) -->
+    <aside class="w-[132px] shrink-0 cc4-glass !rounded-[28px] py-3 px-2.5 flex flex-col items-center justify-between shadow-2xl">
+      <div class="flex flex-col items-center gap-1.5 w-full">
+        <button class="w-full py-2 rounded-[18px] bg-sky-500/25 border border-sky-400/50 text-sky-200 flex flex-col items-center gap-1 shadow transition-all"><span class="material-symbols-outlined text-[32px] icon-filled">home</span><span class="text-[15px] font-bold leading-none">Домой</span></button>
+        <button class="w-full py-2 rounded-[18px] bg-white/[0.06] hover:bg-white/15 border border-white/[0.06] flex flex-col items-center gap-1 text-slate-200 transition-all"><span class="material-symbols-outlined text-[32px]">arrow_back</span><span class="text-[15px] font-semibold leading-none">Назад</span></button>
+        <button class="w-full py-2 rounded-[18px] bg-white/[0.06] hover:bg-white/15 border border-white/[0.06] flex flex-col items-center gap-1 text-slate-200 transition-all"><span class="material-symbols-outlined text-[32px]">filter_none</span><span class="text-[15px] font-semibold leading-none">Задачи</span></button>
+      </div>
+      <div class="w-20 h-[1px] bg-white/15"></div>
+      <div class="flex flex-col items-center gap-1.5 w-full">
+        <button class="w-full py-2 rounded-[18px] bg-white/[0.06] hover:bg-white/15 border border-white/[0.06] flex flex-col items-center gap-1 text-slate-200 transition-all"><span class="material-symbols-outlined text-[32px]">map</span><span class="text-[15px] font-semibold leading-none">Карты</span></button>
+        <button class="w-full py-2 rounded-[18px] bg-white/[0.06] hover:bg-white/15 border border-white/[0.06] flex flex-col items-center gap-1 text-slate-200 transition-all"><span class="material-symbols-outlined text-[32px]">music_note</span><span class="text-[15px] font-semibold leading-none">Музыка</span></button>
+        <button class="w-full py-2 rounded-[18px] bg-white/[0.06] hover:bg-white/15 border border-white/[0.06] flex flex-col items-center gap-1 text-slate-200 transition-all"><span class="material-symbols-outlined text-[32px]">contacts</span><span class="text-[15px] font-semibold leading-none">Контакты</span></button>
+        <button class="w-full py-2 rounded-[18px] bg-white/[0.06] hover:bg-white/15 border border-white/[0.06] flex flex-col items-center gap-1 text-slate-200 transition-all"><span class="material-symbols-outlined text-[32px]">call</span><span class="text-[15px] font-semibold leading-none">Вызов</span></button>
+      </div>
+      <div class="w-20 h-[1px] bg-white/15"></div>
+      <div class="flex flex-col items-center gap-1.5 w-full">
+        <button class="w-full py-2 rounded-[18px] bg-white/[0.06] hover:bg-white/15 border border-white/[0.06] flex flex-col items-center gap-1 text-slate-200 transition-all"><span class="material-symbols-outlined text-[32px]">splitscreen</span><span class="text-[15px] font-semibold leading-none">Сплит</span></button>
+        <button class="w-full py-2 rounded-[18px] bg-white/[0.06] hover:bg-white/15 border border-white/[0.06] flex flex-col items-center gap-1 text-slate-200 transition-all"><span class="material-symbols-outlined text-[32px]">settings</span><span class="text-[15px] font-semibold leading-none">Настр.</span></button>
+      </div>
+    </aside>
+  </div>
+
+  <!-- 3. Bottom Constructor Action Bar -->
+  <footer class="w-full py-2.5 flex items-center justify-center gap-4 shrink-0">
+    <button class="px-6 h-[56px] rounded-full bg-sky-500 text-slate-950 font-semibold text-[17px] flex items-center gap-2 shadow-lg active:scale-95 transition-all">
+      <span class="material-symbols-outlined text-[26px]">add</span>
+      <span>Добавить виджет</span>
+    </button>
+    <button class="px-6 h-[56px] rounded-full cc4-pill hover:bg-white/20 flex items-center gap-2 text-[17px] font-medium text-white active:scale-95 transition-all">
+      <span class="material-symbols-outlined text-[24px]">image</span>
+      <span>Обои и тема</span>
+    </button>
+    <button class="px-6 h-[56px] rounded-full bg-white/20 border border-white/20 flex items-center gap-2 text-[17px] font-medium text-white">
+      <span class="material-symbols-outlined text-[24px]">grid_view</span>
+      <span>Сетка: 12×6</span>
+    </button>
+    <button class="px-6 h-[56px] rounded-full cc4-pill hover:bg-white/20 flex items-center gap-2 text-[17px] font-medium text-white active:scale-95 transition-all">
+      <span class="material-symbols-outlined text-[24px]">delete_sweep</span>
+      <span>Очистить экран</span>
+    </button>
+    <button class="px-7 h-[56px] rounded-full bg-[#38BDF8] text-slate-950 font-bold text-[17px] flex items-center gap-2 shadow-lg active:scale-95 transition-all">
+      <span class="material-symbols-outlined text-[24px]">check</span>
+      <span>Готово</span>
+    </button>
+  </footer>
+
+  <script>
+    const bgGrid = document.getElementById('bgSquareGrid');
+    for (let i = 0; i < 72; i++) {
+      const cell = document.createElement('div');
+      cell.className = 'grid-cell flex items-center justify-center text-slate-400/35';
+      cell.innerHTML = '<span class="material-symbols-outlined text-[22px]">add</span>';
+      bgGrid.appendChild(cell);
+    }
+    function removeWidget(btn) {
+      const widget = btn.closest('.widget-item');
+      if (widget) widget.style.visibility = 'hidden';
+    }
+  </script>
+</body>
+</html>

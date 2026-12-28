@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html class="dark" lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Teyes CC4 Pro — Меню приложений</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto+Flex:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; user-select: none; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0; padding: 0; width: 100%; height: 100vh; overflow: hidden;
+      font-family: 'Roboto Flex', system-ui, sans-serif; color: #F8FAFC;
+      background-color: #0F1115;
+    }
+    .cc4-wallpaper {
+      background:
+        radial-gradient(ellipse 75% 45% at 50% 0%, rgba(56, 189, 248, 0.12) 0%, transparent 65%),
+        linear-gradient(180deg, #0F1115 0%, #141820 100%);
+    }
+    .cc4-glass {
+      background: rgba(24, 28, 36, 0.72);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      border-radius: 24px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.36);
+    }
+    .cc4-pill {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+    }
+    .classic-app { transition: transform 0.14s ease; }
+    .classic-app:hover { transform: translateY(-3px) scale(1.05); }
+    .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+    .icon-filled { font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+  </style>
+</head>
+<body class="cc4-wallpaper relative flex flex-col justify-between">
+
+  <!-- 1. Top Status Bar (72px 9-inch automotive scale): Recent Apps on Left -->
+  <header class="w-full h-[72px] px-6 flex items-center justify-between shrink-0 z-20">
+    <div class="flex items-center gap-3">
+      <button class="px-5 h-12 rounded-full cc4-pill flex items-center gap-2 text-[18px] font-semibold text-slate-100">
+        <span class="material-symbols-outlined text-[24px] text-slate-300">settings</span>
+        <span>Настройки</span>
+      </button>
+      <button class="px-5 h-12 rounded-full cc4-pill flex items-center text-[18px] font-semibold text-slate-100"><span>Я.Музыка</span></button>
+      <button class="px-5 h-12 rounded-full cc4-pill flex items-center text-[18px] font-semibold text-slate-100"><span>YouTube</span></button>
+    </div>
+
+    <div class="flex items-center gap-5 text-slate-100">
+      <div class="flex items-center gap-2 text-[20px] font-semibold">
+        <span class="material-symbols-outlined text-[26px] text-slate-200 icon-filled">cloud</span>
+        <span class="tabular-nums">7°C</span>
+      </div>
+      <span class="material-symbols-outlined text-[26px] text-slate-300">bluetooth_disabled</span>
+      <span class="material-symbols-outlined text-[26px] text-slate-300">signal_cellular_alt</span>
+      <div class="relative flex items-center">
+        <span class="material-symbols-outlined text-[26px] text-slate-100">wifi</span>
+        <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 absolute -bottom-0.5 -right-0.5"></span>
+      </div>
+      <button class="px-5 h-12 rounded-full cc4-pill flex items-center gap-2 text-[18px] font-semibold tabular-nums">
+        <span class="material-symbols-outlined text-[24px] icon-filled">volume_up</span>
+        <span>12</span>
+        <span class="material-symbols-outlined text-[22px] text-slate-300">keyboard_arrow_down</span>
+      </button>
+      <span class="text-[26px] font-semibold tracking-tight tabular-nums pl-1">01:48</span>
+    </div>
+  </header>
+
+  <!-- 2. Main Workspace: Large 6x3 Automotive App Drawer (18 apps per page) + 132px Right Dock -->
+  <div class="flex-1 flex items-stretch px-5 pb-3 pt-1 gap-4 overflow-hidden">
+
+    <!-- Large Automotive App Drawer Container -->
+    <main class="flex-1 cc4-glass px-8 py-5 flex flex-col justify-between overflow-hidden">
+
+      <!-- Search + Category Filters + Pin Action -->
+      <div class="flex items-center justify-between gap-4 shrink-0">
+        <div class="w-[330px] h-14 rounded-full bg-white/[0.08] border border-white/10 px-5 flex items-center gap-3">
+          <span class="material-symbols-outlined text-[26px] text-slate-400">search</span>
+          <input id="appSearch" type="text" placeholder="Поиск приложений..." oninput="filterApps()"
+            class="bg-transparent border-0 outline-none focus:ring-0 text-[18px] text-white placeholder-slate-400 w-full p-0" />
+        </div>
+
+        <div class="flex items-center gap-2.5">
+          <button onclick="setAppCat('all', this)" class="app-cat px-5 h-12 rounded-full bg-sky-500 text-[#05070B] text-[17px] font-semibold">Все (32)</button>
+          <button onclick="setAppCat('nav', this)" class="app-cat px-5 h-12 rounded-full cc4-pill text-slate-200 text-[17px] font-medium hover:bg-white/20">Навигация</button>
+          <button onclick="setAppCat('media', this)" class="app-cat px-5 h-12 rounded-full cc4-pill text-slate-200 text-[17px] font-medium hover:bg-white/20">Медиа</button>
+          <button onclick="setAppCat('auto', this)" class="app-cat px-5 h-12 rounded-full cc4-pill text-slate-200 text-[17px] font-medium hover:bg-white/20">Авто / OBD2</button>
+          <button onclick="setAppCat('sys', this)" class="app-cat px-5 h-12 rounded-full cc4-pill text-slate-200 text-[17px] font-medium hover:bg-white/20">Система</button>
+        </div>
+
+        <button class="px-5 h-12 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 text-[17px] font-semibold text-sky-300 flex items-center gap-2 shrink-0">
+          <span class="material-symbols-outlined text-[24px]">push_pin</span>
+          <span>На экран</span>
+        </button>
+      </div>
+
+      <!-- Compact Classic 8x4 Automotive App Icons Grid (32 apps) -->
+      <div id="appsGrid" class="flex-1 grid grid-cols-8 grid-rows-4 gap-x-3 gap-y-2 items-center justify-items-center py-2">
+
+        <!-- Row 1: Navigation & Road (8) -->
+        <button data-cat="nav" data-name="яндекс карты" class="classic-app flex flex-col items-center gap-1.5">
+          <div class="w-[100px] h-[100px] rounded-[26px] bg-white flex items-center justify-center shadow-lg"><span class="material-symbols-outlined text-[50px] text-red-500 icon-filled">location_on</span></div>
+          <span class="text-[17px] font-semibold text-slate-100 truncate max-w-[144px]">Яндекс Карты</span>
+        </button>
+
+        <button data-cat="nav" data-name="яндекс навигатор" class="classic-app flex flex-col items-center gap-1.5">
+          <div class="w-[100px] h-[100px] rounded-[26px] bg-amber-400 flex items-center justify-center shadow-lg"><span class="material-symbols-outlined text-[50px] text-[#05070B] icon-filled">near_me</span></div>
+          <span class="text-[17px] font-semibold text-slate-100 truncate max-w-[144px]">Навигатор</span>
+        </button>
+
+        <button data-cat="nav" data-name="2гис" class="classic-app flex flex-col items-center gap-1.5">
+          <div class="w-[100px] h-[100px] rounded-[26px] bg-emerald-500 flex items-center justify-center shadow-lg"><span class="material-symbols-outlined text-[48px] text-white icon-filled">map</span></div>
+          <span class="text-[17px] font-semibold text-slate-100 truncate max-w-[144px]">2ГИС</span>
+        </button>
+
+        <button data-cat="nav" data-name="антирадар стрелка" class="classic-app flex flex-col items-center gap-1.5">
+          <div class="w-[100px] h-[100px] rounded-[26px] bg-rose-600 flex items-center justify-center shadow-lg"><span class="material-symbols-outlined text-[48px] text-white icon-filled">photo_camera</span></div>
+          <span class="text-[17px] font-semibold text-slate-100 truncate max-w-[144px]">Антирадар</span>
+        </button>
+
+        <button data-cat="auto" data-name="dvr видеорегистратор" class="classic-app flex flex-col items-center gap-1.5">
+          <div class="w-[100px] h-[100px] rounded-[26px] bg-slate-800 border border-rose-400/40 flex items-center justify-center shadow-lg"><span class="material-symbols-outlined text-[48px] text-rose-400 icon-filled">videocam</span></div>
+          <span class="text-[17px] font-semibold text-slate-100 truncate max-w-[144px]">DVR Регистр.</span>
+        </button>
+
+        <button data-cat="nav" data-name="google maps карты" class="classic-app flex flex-col items-center gap-1.5">
+          <div class="w-[100px] h-[100px] rounded-[26px] bg-sky-100 flex items-center justify-center shadow-lg"><span class="material-symbols-outlined text-[48px] text-emerald-600 icon-filled">explore</span></div>
+          <span class="text-[17px] font-semibold text-slate-100 truncate max-w-[144px]">Google Карты</span>
+        </button>
+
+        <button data-cat="nav" data-name="waze навигация" class="classic-app flex flex-col items-center gap-1.5">
+          <div class="w-[100px] h-[100px] rounded-[26px] bg-cyan-400 flex items-center justify-center shadow-lg"><span class="material-symbols-outlined text-[48px] text-[#05070B] icon-filled">directions_car</span></div>
+          <span class="text-[17px] font-semibold text-slate-100 truncate max-w-[144px]">Waze</span>
+        </button>
+
+        <button data-cat="auto" data-name="яндекс заправки азс" class="classic-app flex flex-col items-center gap-1.5">
+          <div class="w-[100px] h-[100px] rounded-[26px] bg-emerald-600 flex items-center justify-center shadow-lg"><span class="material-symbols-outlined text-[48px] text-white icon-filled">local_gas_station</span></div>
+          <span class="text-[17px] font-semibold text-slate-100 truncate max-w-[144px]">Заправки</span>
+        </button>
+
+        <!-- Row 2: Media & Audio (8) -->
+        <button data-cat="media" data-name="яндекс музыка" class="classic-app flex flex-col items-center gap-1.5">
+          <div class="w-[100px] h-[100px] rounded-[26px] bg-gradient-to-br from-amber-400 to-orange-500 flex items-center justify-center shadow-lg"><span class="material-symbols-outlined text-[50px] text-[#05070B] icon-filled">music_note</span></div>
+          <span class="text-[17px] font-semibold text-slate-100 truncate max-w-[144px]">Я.Музыка</span>
+        </button>
+
+        <button data-cat="media" data-name="fm радио" class="classic-app flex flex-col items-center gap-1.5">
+          <div class="w-[100px] h-[100px] rounded-[26px] bg-sky-500/25 border border-sky-400/50 flex items-center justify-center shadow-lg"><span class="material-symbols-outlined text-[48px] text-sky-300">sensors</span></div>
+          <span class="text-[17px] font-semibold text-slate-100 truncate max-w-[144px]">FM Радио</span>
+        </button>
+
+        <button data-cat="media" data-name="youtube" class="classic-app flex flex-col items-center gap-1.5">
+          <div class="w-[100px] h-[100px] rounded-[26px] bg-red-600 flex items-center justify-center shadow-lg"><span class="material-symbols-outlined text-[50px] text-white icon-filled">play_arrow</span></div>
+          <span class="text-[17px] font-semibold text-slate-100 truncate max-w-[144px]">YouTube</span>
+        </button>
+
+        <button data-cat="media" data-name="bt музыка bluetooth" class="classic-app flex flex-col items-center gap-1.5">
+          <div class="w-[100px] h-[100px] rounded-[26px] bg-blue-600 flex items-center justify-center shadow-lg"><span class="material-symbols-outlined text-[48px] text-white">bluetooth_audio</span></div>
+          <span class="text-[17px] font-semibold text-slate-100 truncate max-w-[144px]">BT Музыка</span>
+        </button>
+
+        <button data-cat="media" data-name="видеоплеер vlc" class="classic-app flex flex-col items-center gap-1.5">
+          <div class="w-[100px] h-[100px] rounded-[26px] bg-amber-600 flex items-center justify-center shadow-lg"><span class="material-symbols-outlined text-[48px] text-white icon-filled">movie</span></div>
+          <span class="text-[17px] font-semibold text-slate-100 truncate max-w-[144px]">Видео</span>
+        </button>
+
+        <button data-cat="media" data-name="spotify музыка" class="classic-app flex flex-col items-center gap-1.5">
+          <div class="w-[100px] h-[100px] rounded-[26px] bg-emerald-500 flex items-center justify-center shadow-lg"><span class="material-symbols-outlined text-[48px] text-[#05070B] icon-filled">graphic_eq</span></div>
+          <span class="text-[17px] font-semibold text-slate-100 truncate max-w-[144px]">Spotify</span>
+        </button>
+
+        <button data-cat="media" data-name="usb музыка плеер" class="classic-app flex flex-col items-center gap-1.5">
+          <div class="w-[100px] h-[100px] rounded-[26px] bg-violet-600 flex items-center justify-center shadow-lg"><span class="material-symbols-outlined text-[48px] text-white icon-filled">library_music</span></div>
+          <span class="text-[17px] font-semibold text-slate-100 truncate max-w-[144px]">USB Музыка</span>
+        </button>
+
+        <button data-cat="media" data-name="аудиокниги подкасты" class="classic-app flex flex-col items-center gap-1.5">
+          <div class="w-[100px] h-[100px] rounded-[26px] bg-orange-500 flex items-center justify-center shadow-lg"><span class="material-symbols-outlined text-[48px] text-white icon-filled">podcasts</span></div>
+          <span class="text-[17px] font-semibold text-slate-100 truncate max-w-[144px]">Подкасты</span>
+        </button>
+
+        <!-- Row 3: Auto, Teyes CC3 & Diagnostics (8) -->
+        <button data-cat="auto" data-name="carlink carplay android auto" class="classic-app flex flex-col items-center gap-1.5">
+          <div class="w-[100px] h-[100px] rounded-[26px] bg-gradient-to-br from-sky-400 to-indigo-600 flex items-center justify-center shadow-lg"><span class="material-symbols-outlined text-[48px] text-white icon-filled">smartphone</span></div>
+          <span class="text-[17px] font-semibold text-slate-100 truncate max-w-[144px]">CarLink</span>
+        </button>
+
+        <button data-cat="auto" data-name="obd2 torque диагностика" class="classic-app flex flex-col items-center gap-1.5">
+          <div class="w-[100px] h-[100px] rounded-[26px] bg-slate-800 border border-emerald-400/50 flex items-center justify-center shadow-lg"><span class="material-symbols-outlined text-[48px] text-emerald-400">speed</span></div>
+          <span class="text-[17px] font-semibold text-slate-100 truncate max-w-[144px]">OBD2 / Torque</span>
+        </button>
+
+        <button data-cat="auto" data-name="бортжурнал obd учёт расходы заправка" class="classic-app flex flex-col items-center gap-1.5">
+          <div class="w-[100px] h-[100px] rounded-[26px] bg-[#1B1F27] border border-sky-400/50 flex items-center justify-center shadow-lg"><span class="material-symbols-outlined text-[48px] text-sky-400">description</span></div>
+          <span class="text-[17px] font-semibold text-slate-100 truncate max-w-[144px]">Бортжурнал</span>
+        </button>
+
+        <button data-cat="auto" data-name="dsp эквалайзер звук" class="classic-app flex flex-col items-center gap-1.5">
+          <div class="w-[100px] h-[100px] rounded-[26px] bg-indigo-600/90 flex items-center justify-center shadow-lg"><span class="material-symbols-outlined text-[48px] text-white">tune</span></div>
+          <span class="text-[17px] font-semibold text-slate-100 truncate max-w-[144px]">DSP Звук</span>
+        </button>
+
+        <button data-cat="auto" data-name="камера заднего вида 360" class="classic-app flex flex-col items-center gap-1.5">
+          <div class="w-[100px] h-[100px] rounded-[26px] bg-slate-700 border border-white/20 flex items-center justify-center shadow-lg"><span class="material-symbols-outlined text-[48px] text-sky-300">rear_camera</span></div>
+          <span class="text-[17px] font-semibold text-slate-100 truncate max-w-[144px]">Камера 360</span>
+        </button>
+
+        <button data-cat="auto" data-name="canbus авто настройки" class="classic-app flex flex-col items-center gap-1.5">
+          <div class="w-[100px] h-[100px] rounded-[26px] bg-slate-800 border border-amber-400/40 flex items-center justify-center shadow-lg"><span class="material-symbols-outlined text-[48px] text-amber-300">directions_car</span></div>
+          <span class="text-[17px] font-semibold text-slate-100 truncate max-w-[144px]">CANBUS Авто</span>
+        </button>
+
+        <button data-cat="auto" data-name="кнопки руля swc" class="classic-app flex flex-col items-center gap-1.5">
+          <div class="w-[100px] h-[100px] rounded-[26px] bg-slate-700/90 flex items-center justify-center shadow-lg"><span class="material-symbols-outlined text-[48px] text-slate-200">album</span></div>
+          <span class="text-[17px] font-semibold text-slate-100 truncate max-w-[144px]">Кнопки руля</span>
+        </button>
+
+        <button data-cat="auto" data-name="темы teyes обои" class="classic-app flex flex-col items-center gap-1.5">
+          <div class="w-[100px] h-[100px] rounded-[26px] bg-gradient-to-br from-fuchsia-500 to-purple-600 flex items-center justify-center shadow-lg"><span class="material-symbols-outlined text-[48px] text-white icon-filled">palette</span></div>
+          <span class="text-[17px] font-semibold text-slate-100 truncate max-w-[144px]">Темы и Обои</span>
+        </button>
+
+        <!-- Row 4: Phone & System Utilities (8) -->
+        <button data-cat="sys" data-name="телефон звонки" class="classic-app flex flex-col items-center gap-1.5">
+          <div class="w-[100px] h-[100px] rounded-[26px] bg-emerald-500 flex items-center justify-center shadow-lg"><span class="material-symbols-outlined text-[48px] text-white icon-filled">call</span></div>
+          <span class="text-[17px] font-semibold text-slate-100 truncate max-w-[144px]">Телефон</span>
+        </button>
+
+        <button data-cat="sys" data-name="контакты телефонная книга" class="classic-app flex flex-col items-center gap-1.5">
+          <div class="w-[100px] h-[100px] rounded-[26px] bg-blue-500 flex items-center justify-center shadow-lg"><span class="material-symbols-outlined text-[48px] text-white icon-filled">contacts</span></div>
+          <span class="text-[17px] font-semibold text-slate-100 truncate max-w-[144px]">Контакты</span>
+        </button>
+
+        <button data-cat="sys" data-name="chrome браузер" class="classic-app flex flex-col items-center gap-1.5">
+          <div class="w-[100px] h-[100px] rounded-[26px] bg-white flex items-center justify-center shadow-lg"><span class="material-symbols-outlined text-[48px] text-blue-600">public</span></div>
+          <span class="text-[17px] font-semibold text-slate-100 truncate max-w-[144px]">Chrome</span>
+        </button>
+
+        <button data-cat="sys" data-name="play маркет приложения" class="classic-app flex flex-col items-center gap-1.5">
+          <div class="w-[100px] h-[100px] rounded-[26px] bg-white flex items-center justify-center shadow-lg"><span class="material-symbols-outlined text-[48px] text-teal-600 icon-filled">shop</span></div>
+          <span class="text-[17px] font-semibold text-slate-100 truncate max-w-[144px]">Play Маркет</span>
+        </button>
+
+        <button data-cat="sys" data-name="файлы проводник" class="classic-app flex flex-col items-center gap-1.5">
+          <div class="w-[100px] h-[100px] rounded-[26px] bg-amber-500 flex items-center justify-center shadow-lg"><span class="material-symbols-outlined text-[48px] text-white icon-filled">folder</span></div>
+          <span class="text-[17px] font-semibold text-slate-100 truncate max-w-[144px]">Файлы</span>
+        </button>
+
+        <button data-cat="sys" data-name="очистка озу память" class="classic-app flex flex-col items-center gap-1.5">
+          <div class="w-[100px] h-[100px] rounded-[26px] bg-emerald-600/30 border border-emerald-400/50 flex items-center justify-center shadow-lg"><span class="material-symbols-outlined text-[48px] text-emerald-300">cleaning_services</span></div>
+          <span class="text-[17px] font-semibold text-slate-100 truncate max-w-[144px]">Очистка ОЗУ</span>
+        </button>
+
+        <button data-cat="sys" data-name="конструктор сетка" class="classic-app flex flex-col items-center gap-1.5">
+          <div class="w-[100px] h-[100px] rounded-[26px] bg-sky-500/25 border border-sky-400/50 flex items-center justify-center shadow-lg"><span class="material-symbols-outlined text-[48px] text-sky-300">dashboard_customize</span></div>
+          <span class="text-[17px] font-semibold text-slate-100 truncate max-w-[144px]">Конструктор</span>
+        </button>
+
+        <button data-cat="sys" data-name="настройки cc4" class="classic-app flex flex-col items-center gap-1.5">
+          <div class="w-[100px] h-[100px] rounded-[26px] bg-slate-700 flex items-center justify-center shadow-lg"><span class="material-symbols-outlined text-[48px] text-white">settings</span></div>
+          <span class="text-[17px] font-semibold text-slate-100 truncate max-w-[144px]">Настройки</span>
+        </button>
+
+      </div>
+
+      <!-- Page Dots -->
+      <div class="flex items-center justify-center gap-3 pt-1 shrink-0">
+        <span class="w-3.5 h-3.5 rounded-full bg-white"></span>
+        <span class="w-3.5 h-3.5 rounded-full bg-white/30"></span>
+      </div>
+    </main>
+
+    <!-- Universal Right-Side Functional Dock (132px wide, 3 System + 4 App Slots + 2 Utility) -->
+    <aside class="w-[132px] shrink-0 cc4-glass !rounded-[28px] py-3 px-2.5 flex flex-col items-center justify-between shadow-2xl z-20">
+      <div class="flex flex-col items-center gap-1.5 w-full">
+        <button class="w-full py-2 rounded-[18px] bg-sky-500/25 border border-sky-400/50 text-sky-200 flex flex-col items-center gap-1 shadow transition-all"><span class="material-symbols-outlined text-[32px] icon-filled">home</span><span class="text-[15px] font-bold leading-none">Домой</span></button>
+        <button class="w-full py-2 rounded-[18px] bg-white/[0.06] hover:bg-white/15 border border-white/[0.06] flex flex-col items-center gap-1 text-slate-200 transition-all"><span class="material-symbols-outlined text-[32px]">arrow_back</span><span class="text-[15px] font-semibold leading-none">Назад</span></button>
+        <button class="w-full py-2 rounded-[18px] bg-white/[0.06] hover:bg-white/15 border border-white/[0.06] flex flex-col items-center gap-1 text-slate-200 transition-all"><span class="material-symbols-outlined text-[32px]">filter_none</span><span class="text-[15px] font-semibold leading-none">Задачи</span></button>
+      </div>
+      <div class="w-20 h-[1px] bg-white/15"></div>
+      <div class="flex flex-col items-center gap-1.5 w-full">
+        <button class="w-full py-2 rounded-[18px] bg-white/[0.06] hover:bg-white/15 border border-white/[0.06] flex flex-col items-center gap-1 text-slate-200 transition-all"><span class="material-symbols-outlined text-[32px]">map</span><span class="text-[15px] font-semibold leading-none">Карты</span></button>
+        <button class="w-full py-2 rounded-[18px] bg-white/[0.06] hover:bg-white/15 border border-white/[0.06] flex flex-col items-center gap-1 text-slate-200 transition-all"><span class="material-symbols-outlined text-[32px]">music_note</span><span class="text-[15px] font-semibold leading-none">Музыка</span></button>
+        <button class="w-full py-2 rounded-[18px] bg-white/[0.06] hover:bg-white/15 border border-white/[0.06] flex flex-col items-center gap-1 text-slate-200 transition-all"><span class="material-symbols-outlined text-[32px]">contacts</span><span class="text-[15px] font-semibold leading-none">Контакты</span></button>
+        <button class="w-full py-2 rounded-[18px] bg-white/[0.06] hover:bg-white/15 border border-white/[0.06] flex flex-col items-center gap-1 text-slate-200 transition-all"><span class="material-symbols-outlined text-[32px]">call</span><span class="text-[15px] font-semibold leading-none">Вызов</span></button>
+      </div>
+      <div class="w-20 h-[1px] bg-white/15"></div>
+      <div class="flex flex-col items-center gap-1.5 w-full">
+        <button class="w-full py-2 rounded-[18px] bg-white/[0.06] hover:bg-white/15 border border-white/[0.06] flex flex-col items-center gap-1 text-slate-200 transition-all"><span class="material-symbols-outlined text-[32px]">splitscreen</span><span class="text-[15px] font-semibold leading-none">Сплит</span></button>
+        <button class="w-full py-2 rounded-[18px] bg-white/[0.06] hover:bg-white/15 border border-white/[0.06] flex flex-col items-center gap-1 text-slate-200 transition-all"><span class="material-symbols-outlined text-[32px]">settings</span><span class="text-[15px] font-semibold leading-none">Настр.</span></button>
+      </div>
+    </aside>
+  </div>
+
+  <script>
+    let activeAppCat = 'all';
+    function setAppCat(cat, btn) {
+      activeAppCat = cat;
+      document.querySelectorAll('.app-cat').forEach(b => {
+        b.className = 'app-cat px-5 h-12 rounded-full cc4-pill text-slate-200 text-[16px] font-medium hover:bg-white/20';
+      });
+      btn.className = 'app-cat px-5 h-12 rounded-full bg-sky-500 text-[#05070B] text-[16px] font-semibold';
+      filterApps();
+    }
+    function filterApps() {
+      const q = document.getElementById('appSearch').value.trim().toLowerCase();
+      document.querySelectorAll('#appsGrid .classic-app').forEach(tile => {
+        const matchCat = activeAppCat === 'all' || tile.dataset.cat === activeAppCat;
+        const matchSearch = !q || tile.dataset.name.includes(q);
+        tile.style.display = (matchCat && matchSearch) ? 'flex' : 'none';
+      });
+    }
+  </script>
+</body>
+</html>

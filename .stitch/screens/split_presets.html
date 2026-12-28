@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html class="dark" lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Teyes CC4 Pro — Виджет пресетов сплит-скрина (12×6)</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto+Flex:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; user-select: none; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0; padding: 0; width: 100%; height: 100vh; overflow: hidden;
+      font-family: 'Roboto Flex', system-ui, sans-serif; color: #F8FAFC;
+      background-color: #0F1115;
+    }
+    .cc4-wallpaper {
+      background:
+        radial-gradient(ellipse 75% 45% at 50% 0%, rgba(56, 189, 248, 0.12) 0%, transparent 65%),
+        linear-gradient(180deg, #0F1115 0%, #141820 100%);
+    }
+    .cc4-glass {
+      background: rgba(24, 28, 36, 0.72);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      border-radius: 24px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.36);
+    }
+    .cc4-pill {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+    }
+    .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+    .icon-filled { font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+  </style>
+</head>
+<body class="cc4-wallpaper relative flex flex-col justify-between">
+
+  <!-- 1. Top Status Bar (72px 9-inch automotive scale) -->
+  <header class="w-full h-[72px] px-6 flex items-center justify-between shrink-0 z-20">
+    <div class="flex items-center gap-3">
+      <button class="px-5 h-12 rounded-full cc4-pill flex items-center text-[18px] font-semibold text-slate-100 hover:bg-white/20 transition-colors">
+        <span>Я.Навигатор</span>
+      </button>
+      <button class="px-5 h-12 rounded-full cc4-pill flex items-center text-[18px] font-semibold text-slate-100 hover:bg-white/20 transition-colors">
+        <span>Я.Музыка</span>
+      </button>
+      <button class="px-5 h-12 rounded-full cc4-pill flex items-center text-[18px] font-semibold text-slate-100 hover:bg-white/20 transition-colors">
+        <span>OBD2</span>
+      </button>
+    </div>
+
+    <div class="flex items-center gap-5 text-slate-100">
+      <div class="flex items-center gap-2 text-[20px] font-semibold">
+        <span class="material-symbols-outlined text-[26px] text-slate-200 icon-filled">cloud</span>
+        <span class="tabular-nums">7°C</span>
+      </div>
+      <span class="material-symbols-outlined text-[26px] text-slate-300">bluetooth_connected</span>
+      <div class="relative flex items-center">
+        <span class="material-symbols-outlined text-[26px] text-slate-100">wifi</span>
+        <span class="w-2.5 h-2.5 rounded-full bg-sky-400 absolute -bottom-0.5 -right-0.5"></span>
+      </div>
+      <button class="px-5 h-12 rounded-full cc4-pill flex items-center gap-2 text-[18px] font-semibold tabular-nums">
+        <span class="material-symbols-outlined text-[24px] icon-filled">volume_up</span>
+        <span>12</span>
+        <span class="material-symbols-outlined text-[22px] text-slate-300">keyboard_arrow_down</span>
+      </button>
+      <span class="text-[26px] font-semibold tracking-tight tabular-nums pl-1">02:04</span>
+    </div>
+  </header>
+
+  <!-- 2. Main 12x6 Home Grid + 132px Right Dock -->
+  <div class="flex-1 flex items-stretch px-5 pb-3 pt-1 gap-4 overflow-hidden">
+
+    <main class="flex-1 flex flex-col gap-2.5 overflow-hidden">
+      <div class="flex-1 grid grid-cols-12 grid-rows-6 gap-3.5 overflow-hidden">
+
+        <!-- WIDGET 1: Пресеты сплит-скрина (6x3) -->
+        <section class="col-span-6 row-span-3 cc4-glass p-5 flex flex-col justify-between">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 rounded-xl bg-sky-500/20 border border-sky-400/30 flex items-center justify-center">
+                <span class="material-symbols-outlined text-[24px] text-sky-300 icon-filled">splitscreen</span>
+              </div>
+              <div>
+                <div class="text-[18px] font-semibold text-white leading-tight">Пресеты сплит-скрина</div>
+                <div class="text-[13px] text-slate-400">Запуск двух приложений в одно касание</div>
+              </div>
+            </div>
+            <div class="flex items-center gap-2">
+              <button class="w-9 h-9 rounded-full bg-white/[0.07] hover:bg-white/15 border border-white/10 flex items-center justify-center text-slate-200" title="Настроить пресеты">
+                <span class="material-symbols-outlined text-[20px]">add</span>
+              </button>
+              <span class="px-2.5 py-1 rounded-lg bg-white/[0.07] text-[12px] font-mono text-slate-300">6×3</span>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3 my-1 flex-1">
+            <!-- Preset 1 -->
+            <button onclick="launchPreset(this, 'Я.Навигатор + Я.Музыка')" class="preset-card rounded-[20px] bg-sky-500/15 hover:bg-sky-500/25 border border-sky-400/35 p-3.5 flex flex-col justify-between text-left transition-all">
+              <div class="flex items-center justify-between w-full">
+                <div class="flex items-center gap-1.5">
+                  <span class="w-9 h-9 rounded-xl bg-[#0B121F] border border-white/10 flex items-center justify-center"><span class="material-symbols-outlined text-[20px] text-sky-300 icon-filled">near_me</span></span>
+                  <span class="material-symbols-outlined text-[16px] text-slate-400">add</span>
+                  <span class="w-9 h-9 rounded-xl bg-[#0B121F] border border-white/10 flex items-center justify-center"><span class="material-symbols-outlined text-[20px] text-sky-300 icon-filled">music_note</span></span>
+                </div>
+                <span class="px-2 py-0.5 rounded-md bg-[#0B121F]/80 text-[12px] font-mono text-sky-300 tabular-nums">50 / 50</span>
+              </div>
+              <div class="mt-2">
+                <div class="text-[16px] font-semibold text-white leading-tight">Я.Навигатор + Я.Музыка</div>
+                <div class="text-[12px] text-sky-300 mt-0.5">Основной для города</div>
+              </div>
+            </button>
+
+            <!-- Preset 2 -->
+            <button onclick="launchPreset(this, '2ГИС + OBD2 Tiida')" class="preset-card rounded-[20px] bg-white/[0.04] hover:bg-white/10 border border-white/10 p-3.5 flex flex-col justify-between text-left transition-all">
+              <div class="flex items-center justify-between w-full">
+                <div class="flex items-center gap-1.5">
+                  <span class="w-9 h-9 rounded-xl bg-[#0B121F] border border-white/10 flex items-center justify-center"><span class="material-symbols-outlined text-[20px] text-sky-300">map</span></span>
+                  <span class="material-symbols-outlined text-[16px] text-slate-400">add</span>
+                  <span class="w-9 h-9 rounded-xl bg-[#0B121F] border border-white/10 flex items-center justify-center"><span class="material-symbols-outlined text-[20px] text-sky-300">speed</span></span>
+                </div>
+                <span class="px-2 py-0.5 rounded-md bg-[#0B121F]/80 text-[12px] font-mono text-slate-300 tabular-nums">65 / 35</span>
+              </div>
+              <div class="mt-2">
+                <div class="text-[16px] font-semibold text-white leading-tight">2ГИС + OBD2 Tiida</div>
+                <div class="text-[12px] text-slate-400 mt-0.5">Трасса и телеметрия HR15DE</div>
+              </div>
+            </button>
+
+            <!-- Preset 3 -->
+            <button onclick="launchPreset(this, 'Я.Карты + YouTube')" class="preset-card rounded-[20px] bg-white/[0.04] hover:bg-white/10 border border-white/10 p-3.5 flex flex-col justify-between text-left transition-all">
+              <div class="flex items-center justify-between w-full">
+                <div class="flex items-center gap-1.5">
+                  <span class="w-9 h-9 rounded-xl bg-[#0B121F] border border-white/10 flex items-center justify-center"><span class="material-symbols-outlined text-[20px] text-sky-300">explore</span></span>
+                  <span class="material-symbols-outlined text-[16px] text-slate-400">add</span>
+                  <span class="w-9 h-9 rounded-xl bg-[#0B121F] border border-white/10 flex items-center justify-center"><span class="material-symbols-outlined text-[20px] text-slate-200">smart_display</span></span>
+                </div>
+                <span class="px-2 py-0.5 rounded-md bg-[#0B121F]/80 text-[12px] font-mono text-slate-300 tabular-nums">50 / 50</span>
+              </div>
+              <div class="mt-2">
+                <div class="text-[16px] font-semibold text-white leading-tight">Я.Карты + YouTube</div>
+                <div class="text-[12px] text-slate-400 mt-0.5">Пробки и видео</div>
+              </div>
+            </button>
+
+            <!-- Preset 4 -->
+            <button onclick="launchPreset(this, 'Я.Навигатор + DVR')" class="preset-card rounded-[20px] bg-white/[0.04] hover:bg-white/10 border border-white/10 p-3.5 flex flex-col justify-between text-left transition-all">
+              <div class="flex items-center justify-between w-full">
+                <div class="flex items-center gap-1.5">
+                  <span class="w-9 h-9 rounded-xl bg-[#0B121F] border border-white/10 flex items-center justify-center"><span class="material-symbols-outlined text-[20px] text-sky-300 icon-filled">near_me</span></span>
+                  <span class="material-symbols-outlined text-[16px] text-slate-400">add</span>
+                  <span class="w-9 h-9 rounded-xl bg-[#0B121F] border border-white/10 flex items-center justify-center"><span class="material-symbols-outlined text-[20px] text-rose-400">videocam</span></span>
+                </div>
+                <span class="px-2 py-0.5 rounded-md bg-[#0B121F]/80 text-[12px] font-mono text-slate-300 tabular-nums">65 / 35</span>
+              </div>
+              <div class="mt-2">
+                <div class="text-[16px] font-semibold text-white leading-tight">Я.Навигатор + DVR</div>
+                <div class="text-[12px] text-slate-400 mt-0.5">Дорога и регистратор</div>
+              </div>
+            </button>
+          </div>
+        </section>
+
+        <!-- WIDGET 2: Универсальный плеер (4x3) -->
+        <section class="col-span-4 row-span-3 cc4-glass p-4 flex flex-col justify-between gap-2">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2.5">
+              <span class="w-9 h-9 rounded-xl bg-sky-500/20 border border-sky-400/30 flex items-center justify-center">
+                <span class="material-symbols-outlined text-[20px] text-sky-300 icon-filled">music_note</span>
+              </span>
+              <div>
+                <div class="text-[16px] font-semibold text-white leading-tight">Универсальный плеер</div>
+                <div class="text-[12px] text-sky-300">MediaSession · Я.Музыка</div>
+              </div>
+            </div>
+            <span class="px-2 py-0.5 rounded-md bg-white/[0.07] text-[12px] font-mono text-slate-300">4×3</span>
+          </div>
+
+          <div class="grid grid-cols-5 gap-1.5">
+            <button class="py-1.5 rounded-lg bg-sky-500/20 border border-sky-400/40 text-[12px] font-semibold text-sky-300">Я.Муз</button>
+            <button class="py-1.5 rounded-lg bg-white/[0.05] hover:bg-white/10 border border-white/[0.07] text-[12px] font-medium text-slate-300">Spotify</button>
+            <button class="py-1.5 rounded-lg bg-white/[0.05] hover:bg-white/10 border border-white/[0.07] text-[12px] font-medium text-slate-300">YT</button>
+            <button class="py-1.5 rounded-lg bg-white/[0.05] hover:bg-white/10 border border-white/[0.07] text-[12px] font-medium text-slate-300">FM</button>
+            <button class="py-1.5 rounded-lg bg-white/[0.05] hover:bg-white/10 border border-white/[0.07] text-[12px] font-medium text-slate-300">BT</button>
+          </div>
+
+          <div class="flex items-center gap-3.5">
+            <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-sky-500/25 to-slate-800 border border-white/10 flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-[28px] text-sky-300 icon-filled">album</span>
+            </div>
+            <div class="min-w-0">
+              <div class="text-[19px] font-semibold text-white truncate">Nightcall (Drive Edit)</div>
+              <div class="text-[14px] text-slate-400 truncate">Kavinsky · OutRun</div>
+            </div>
+          </div>
+
+          <div class="space-y-1">
+            <div class="w-full h-1.5 rounded-full bg-white/10 overflow-hidden"><div class="h-full w-[58%] rounded-full bg-sky-400"></div></div>
+            <div class="flex justify-between text-[12px] text-slate-400 tabular-nums"><span>2:24</span><span>4:18</span></div>
+          </div>
+
+          <div class="flex items-center justify-between px-2">
+            <button class="w-10 h-10 rounded-full bg-white/[0.05] hover:bg-white/15 flex items-center justify-center text-slate-300"><span class="material-symbols-outlined text-[20px]">shuffle</span></button>
+            <button class="w-11 h-11 rounded-full bg-white/[0.07] hover:bg-white/15 flex items-center justify-center text-white"><span class="material-symbols-outlined text-[26px] icon-filled">skip_previous</span></button>
+            <button class="w-13 h-13 w-[52px] h-[52px] rounded-full bg-sky-500 hover:bg-sky-400 text-[#05070B] flex items-center justify-center shadow-lg"><span class="material-symbols-outlined text-[30px] icon-filled">pause</span></button>
+            <button class="w-11 h-11 rounded-full bg-white/[0.07] hover:bg-white/15 flex items-center justify-center text-white"><span class="material-symbols-outlined text-[26px] icon-filled">skip_next</span></button>
+            <button class="w-10 h-10 rounded-full bg-white/[0.05] hover:bg-white/15 flex items-center justify-center text-slate-300"><span class="material-symbols-outlined text-[20px]">repeat</span></button>
+          </div>
+        </section>
+
+        <!-- WIDGET 3: Время и Погода (2x3) -->
+        <section class="col-span-2 row-span-3 cc4-glass p-4 flex flex-col justify-between tabular-nums">
+          <div>
+            <div class="text-[48px] font-light text-white leading-none">02:04</div>
+            <div class="text-[13px] text-slate-400 mt-1">Среда, 23 дек.</div>
+          </div>
+
+          <div class="space-y-1.5">
+            <div class="rounded-xl bg-white/[0.04] border border-white/[0.07] px-2.5 py-1.5 flex items-center justify-between text-[12px]">
+              <span class="text-slate-400">Ощущ.</span>
+              <span class="text-white font-semibold">+4°C</span>
+            </div>
+            <div class="rounded-xl bg-white/[0.04] border border-white/[0.07] px-2.5 py-1.5 flex items-center justify-between text-[12px]">
+              <span class="text-slate-400">Ветер</span>
+              <span class="text-white font-semibold">5 м/с</span>
+            </div>
+            <div class="rounded-xl bg-white/[0.04] border border-white/[0.07] px-2.5 py-1.5 flex items-center justify-between text-[12px]">
+              <span class="text-slate-400">Влажн.</span>
+              <span class="text-sky-300 font-semibold">84%</span>
+            </div>
+          </div>
+
+          <div class="pt-2.5 border-t border-white/10 flex items-center justify-between">
+            <div>
+              <div class="text-[26px] font-light text-white leading-none">7°C</div>
+              <div class="text-[12px] text-slate-400 mt-0.5">Мелкий дождь</div>
+            </div>
+            <span class="material-symbols-outlined text-[32px] text-sky-300 icon-filled">rainy</span>
+          </div>
+        </section>
+
+        <!-- WIDGET 4: Пресеты сплит-скрина компакт (4x2) -->
+        <section class="col-span-4 row-span-2 cc4-glass p-4 flex flex-col gap-3">
+          <div class="flex items-center justify-between shrink-0">
+            <span class="text-[15px] font-semibold text-white">Сплит-пресеты (компакт)</span>
+            <span class="px-2 py-0.5 rounded-md bg-white/[0.07] text-[12px] font-mono text-slate-300">4×2</span>
+          </div>
+          <div class="grid grid-cols-2 gap-2.5 flex-1">
+            <button onclick="launchPreset(this, 'Нав + Музыка')" class="rounded-2xl bg-sky-500/15 hover:bg-sky-500/25 border border-sky-400/35 p-3 flex flex-col justify-between text-left transition-all">
+              <div class="flex items-center justify-between w-full">
+                <div class="flex items-center gap-1">
+                  <span class="w-7 h-7 rounded-lg bg-[#0B121F] flex items-center justify-center"><span class="material-symbols-outlined text-[16px] text-sky-300 icon-filled">near_me</span></span>
+                  <span class="w-7 h-7 rounded-lg bg-[#0B121F] flex items-center justify-center"><span class="material-symbols-outlined text-[16px] text-sky-300 icon-filled">music_note</span></span>
+                </div>
+                <span class="text-sky-300 font-mono text-[11px]">50/50</span>
+              </div>
+              <div>
+                <div class="text-[14px] font-semibold text-white leading-tight">Нав + Музыка</div>
+                <div class="text-[11px] text-sky-300 mt-0.5">Запустить пару</div>
+              </div>
+            </button>
+            <button onclick="launchPreset(this, '2ГИС + OBD2')" class="rounded-2xl bg-white/[0.05] hover:bg-white/12 border border-white/10 p-3 flex flex-col justify-between text-left transition-all">
+              <div class="flex items-center justify-between w-full">
+                <div class="flex items-center gap-1">
+                  <span class="w-7 h-7 rounded-lg bg-[#0B121F] flex items-center justify-center"><span class="material-symbols-outlined text-[16px] text-sky-300">map</span></span>
+                  <span class="w-7 h-7 rounded-lg bg-[#0B121F] flex items-center justify-center"><span class="material-symbols-outlined text-[16px] text-sky-300">speed</span></span>
+                </div>
+                <span class="text-slate-300 font-mono text-[11px]">65/35</span>
+              </div>
+              <div>
+                <div class="text-[14px] font-semibold text-white leading-tight">2ГИС + OBD2</div>
+                <div class="text-[11px] text-slate-400 mt-0.5">Запустить пару</div>
+              </div>
+            </button>
+          </div>
+        </section>
+
+        <!-- WIDGET 5: OBD2 Tiida HR15DE (4x2) -->
+        <section class="col-span-4 row-span-2 cc4-glass p-4 flex flex-col gap-3 tabular-nums">
+          <div class="flex items-center justify-between shrink-0">
+            <span class="text-[15px] font-semibold text-white">OBD2 · Tiida HR15DE</span>
+            <span class="px-2 py-0.5 rounded-md bg-white/[0.07] text-[12px] font-mono text-slate-300">4×2</span>
+          </div>
+          <div class="grid grid-cols-4 gap-2 text-center flex-1">
+            <div class="rounded-2xl bg-white/[0.04] border border-white/[0.05] flex flex-col items-center justify-center p-2"><div class="text-[22px] font-semibold text-white leading-none">2 180</div><div class="text-[11px] text-slate-400 mt-1.5">об/мин</div></div>
+            <div class="rounded-2xl bg-white/[0.04] border border-white/[0.05] flex flex-col items-center justify-center p-2"><div class="text-[22px] font-semibold text-white leading-none">88°C</div><div class="text-[11px] text-slate-400 mt-1.5">ОЖ ДВС</div></div>
+            <div class="rounded-2xl bg-white/[0.04] border border-white/[0.05] flex flex-col items-center justify-center p-2"><div class="text-[22px] font-semibold text-sky-300 leading-none">32%</div><div class="text-[11px] text-slate-400 mt-1.5">Нагрузка</div></div>
+            <div class="rounded-2xl bg-white/[0.04] border border-white/[0.05] flex flex-col items-center justify-center p-2"><div class="text-[22px] font-semibold text-emerald-400 leading-none">14.1В</div><div class="text-[11px] text-slate-400 mt-1.5">АКБ</div></div>
+          </div>
+        </section>
+
+        <!-- WIDGET 6: Быстрый запуск приложений (4x2) -->
+        <section class="col-span-4 row-span-2 cc4-glass p-4 flex flex-col gap-3">
+          <div class="flex items-center justify-between shrink-0">
+            <span class="text-[15px] font-semibold text-white">Быстрые приложения</span>
+            <span class="px-2 py-0.5 rounded-md bg-white/[0.07] text-[12px] font-mono text-slate-300">4×2</span>
+          </div>
+          <div class="grid grid-cols-4 gap-2 flex-1">
+            <button class="rounded-2xl bg-white/[0.05] hover:bg-white/12 border border-white/[0.05] flex flex-col items-center justify-center gap-2"><span class="material-symbols-outlined text-[28px] text-sky-300 icon-filled">near_me</span><span class="text-[12px] font-medium text-slate-200">Навигатор</span></button>
+            <button class="rounded-2xl bg-white/[0.05] hover:bg-white/12 border border-white/[0.05] flex flex-col items-center justify-center gap-2"><span class="material-symbols-outlined text-[28px] text-sky-300">map</span><span class="text-[12px] font-medium text-slate-200">2ГИС</span></button>
+            <button class="rounded-2xl bg-white/[0.05] hover:bg-white/12 border border-white/[0.05] flex flex-col items-center justify-center gap-2"><span class="material-symbols-outlined text-[28px] text-white">equalizer</span><span class="text-[12px] font-medium text-slate-200">Teyes DSP</span></button>
+            <button class="rounded-2xl bg-white/[0.05] hover:bg-white/12 border border-white/[0.05] flex flex-col items-center justify-center gap-2"><span class="material-symbols-outlined text-[28px] text-slate-200">settings</span><span class="text-[12px] font-medium text-slate-200">Настр.</span></button>
+          </div>
+        </section>
+
+        <!-- WIDGET 7: Пресеты сплит-скрина полоса (6x1) -->
+        <section class="col-span-6 row-span-1 cc4-glass px-4 flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2 shrink-0">
+            <span class="material-symbols-outlined text-[20px] text-sky-300 icon-filled">splitscreen</span>
+            <span class="text-[14px] font-semibold text-white">Сплит:</span>
+          </div>
+          <div class="flex items-center gap-2 flex-1 overflow-hidden">
+            <button onclick="launchPreset(this, 'Нав + Муз')" class="px-3.5 h-9 rounded-full bg-sky-500/20 border border-sky-400/40 text-[13px] font-semibold text-sky-200 truncate">Нав + Муз</button>
+            <button onclick="launchPreset(this, 'Карты + OBD2')" class="px-3.5 h-9 rounded-full bg-white/[0.06] hover:bg-white/15 border border-white/10 text-[13px] font-medium text-slate-200 truncate">Карты + OBD2</button>
+            <button onclick="launchPreset(this, 'Я.Карты + YT')" class="px-3.5 h-9 rounded-full bg-white/[0.06] hover:bg-white/15 border border-white/10 text-[13px] font-medium text-slate-200 truncate">Я.Карты + YT</button>
+          </div>
+          <span class="text-[12px] font-mono text-slate-400 shrink-0">6×1</span>
+        </section>
+
+        <!-- WIDGET 8: OBD2 Мини (3x1) -->
+        <section class="col-span-3 row-span-1 cc4-glass px-4 flex items-center justify-between tabular-nums">
+          <span class="text-[13px] text-slate-400">OBD2</span>
+          <div class="flex items-center gap-3 text-[14px] font-semibold">
+            <span class="text-emerald-400">14.1 В</span>
+            <span class="text-white">88°C</span>
+          </div>
+          <span class="text-[12px] font-mono text-slate-400">3×1</span>
+        </section>
+
+        <!-- WIDGET 9: Bluetooth Телефон (3x1) -->
+        <section class="col-span-3 row-span-1 cc4-glass px-4 flex items-center justify-between">
+          <div class="flex items-center gap-2 text-[14px] font-medium text-white">
+            <span class="material-symbols-outlined text-[20px] text-sky-300">bluetooth_connected</span>
+            <span>iPhone 15 · 84%</span>
+          </div>
+          <span class="text-[12px] font-mono text-slate-400">3×1</span>
+        </section>
+
+      </div>
+
+      <!-- Page Indicator Dots -->
+      <div class="h-3 flex items-center justify-center gap-2 shrink-0">
+        <span class="w-2 h-2 rounded-full bg-white/30"></span>
+        <span class="w-2.5 h-2.5 rounded-full bg-white"></span>
+        <span class="w-2 h-2 rounded-full bg-white/30"></span>
+      </div>
+    </main>
+
+    <!-- Universal Right-Side Functional Dock (132px wide, 3 System + 4 App Slots + 2 Utility) -->
+    <aside class="w-[132px] shrink-0 cc4-glass !rounded-[28px] py-3 px-2.5 flex flex-col items-center justify-between shadow-2xl">
+      <div class="flex flex-col items-center gap-1.5 w-full">
+        <button class="w-full py-2 rounded-[18px] bg-white/[0.06] hover:bg-white/15 border border-white/[0.06] flex flex-col items-center gap-1 text-slate-200 transition-all"><span class="material-symbols-outlined text-[32px]">home</span><span class="text-[15px] font-semibold leading-none">Домой</span></button>
+        <button class="w-full py-2 rounded-[18px] bg-white/[0.06] hover:bg-white/15 border border-white/[0.06] flex flex-col items-center gap-1 text-slate-200 transition-all"><span class="material-symbols-outlined text-[32px]">arrow_back</span><span class="text-[15px] font-semibold leading-none">Назад</span></button>
+        <button class="w-full py-2 rounded-[18px] bg-white/[0.06] hover:bg-white/15 border border-white/[0.06] flex flex-col items-center gap-1 text-slate-200 transition-all"><span class="material-symbols-outlined text-[32px]">filter_none</span><span class="text-[15px] font-semibold leading-none">Задачи</span></button>
+      </div>
+      <div class="w-20 h-[1px] bg-white/15"></div>
+      <div class="flex flex-col items-center gap-1.5 w-full">
+        <button class="w-full py-2 rounded-[18px] bg-white/[0.06] hover:bg-white/15 border border-white/[0.06] flex flex-col items-center gap-1 text-slate-200 transition-all"><span class="material-symbols-outlined text-[32px]">map</span><span class="text-[15px] font-semibold leading-none">Карты</span></button>
+        <button class="w-full py-2 rounded-[18px] bg-white/[0.06] hover:bg-white/15 border border-white/[0.06] flex flex-col items-center gap-1 text-slate-200 transition-all"><span class="material-symbols-outlined text-[32px]">music_note</span><span class="text-[15px] font-semibold leading-none">Музыка</span></button>
+        <button class="w-full py-2 rounded-[18px] bg-white/[0.06] hover:bg-white/15 border border-white/[0.06] flex flex-col items-center gap-1 text-slate-200 transition-all"><span class="material-symbols-outlined text-[32px]">contacts</span><span class="text-[15px] font-semibold leading-none">Контакты</span></button>
+        <button class="w-full py-2 rounded-[18px] bg-white/[0.06] hover:bg-white/15 border border-white/[0.06] flex flex-col items-center gap-1 text-slate-200 transition-all"><span class="material-symbols-outlined text-[32px]">call</span><span class="text-[15px] font-semibold leading-none">Вызов</span></button>
+      </div>
+      <div class="w-20 h-[1px] bg-white/15"></div>
+      <div class="flex flex-col items-center gap-1.5 w-full">
+        <button class="w-full py-2 rounded-[18px] bg-sky-500/25 border border-sky-400/50 text-sky-200 flex flex-col items-center gap-1 shadow transition-all"><span class="material-symbols-outlined text-[32px]">splitscreen</span><span class="text-[15px] font-bold leading-none">Сплит</span></button>
+        <button class="w-full py-2 rounded-[18px] bg-white/[0.06] hover:bg-white/15 border border-white/[0.06] flex flex-col items-center gap-1 text-slate-200 transition-all"><span class="material-symbols-outlined text-[32px]">settings</span><span class="text-[15px] font-semibold leading-none">Настр.</span></button>
+      </div>
+    </aside>
+
+  </div>
+
+  <script>
+    function launchPreset(btn, label) {
+      btn.classList.add('ring-2', 'ring-sky-400');
+      setTimeout(() => btn.classList.remove('ring-2', 'ring-sky-400'), 450);
+    }
+  </script>
+</body>
+</html>

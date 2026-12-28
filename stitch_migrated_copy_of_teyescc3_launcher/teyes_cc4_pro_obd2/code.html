@@ -1,0 +1,303 @@
+<!DOCTYPE html><html class="dark" lang="ru"><head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Teyes CC4 Pro — Настройки: Авто и телеметрия OBD2</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto+Flex:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+  <style data-stitch-css-vh="c96169472bdad811===
+    * { box-sizing: border-box; user-select: none; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0; padding: 0; width: 100%; height: 100vh; overflow: hidden;
+      font-family: &#39;Roboto Flex&#39;, system-ui, sans-serif; color: #F8FAFC;
+      background-color: #0F1115;
+    }
+    .cc4-wallpaper {
+      background:
+        radial-gradient(ellipse 75% 45% at 50% 0%, rgba(56, 189, 248, 0.12) 0%, transparent 65%),
+        linear-gradient(180deg, #0F1115 0%, #141820 100%);
+    }
+    .cc4-glass {
+      background: rgba(24, 28, 36, 0.72);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      border-radius: 24px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.36);
+    }
+    .cc4-tile {
+      background: #1B1F27;
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      border-radius: 16px;
+    }
+    .cc4-pill { background: rgba(255, 255, 255, 0.09); border: 1px solid rgba(255, 255, 255, 0.07); }
+    .material-symbols-outlined { font-variation-settings: &#39;FILL&#39; 0, &#39;wght&#39; 400, &#39;GRAD&#39; 0, &#39;opsz&#39; 24; }
+    .icon-filled { font-variation-settings: &#39;FILL&#39; 1, &#39;wght&#39; 400, &#39;GRAD&#39; 0, &#39;opsz&#39; 24; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+  ">
+    * { box-sizing: border-box; user-select: none; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0; padding: 0; width: 100%; height: 1024px; overflow: hidden;
+      font-family: 'Roboto Flex', system-ui, sans-serif; color: #F8FAFC;
+      background-color: #0F1115;
+    }
+    .cc4-wallpaper {
+      background:
+        radial-gradient(ellipse 75% 45% at 50% 0%, rgba(56, 189, 248, 0.12) 0%, transparent 65%),
+        linear-gradient(180deg, #0F1115 0%, #141820 100%);
+    }
+    .cc4-glass {
+      background: rgba(24, 28, 36, 0.72);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      border-radius: 24px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.36);
+    }
+    .cc4-tile {
+      background: #1B1F27;
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      border-radius: 16px;
+    }
+    .cc4-pill { background: rgba(255, 255, 255, 0.09); border: 1px solid rgba(255, 255, 255, 0.07); }
+    .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+    .icon-filled { font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+  </style>
+</head>
+<body class="cc4-wallpaper relative flex flex-col justify-between">
+
+  <!-- Top Status Bar (72px 9-inch automotive scale) -->
+  <header class="w-full h-[72px] px-6 flex items-center justify-between shrink-0 z-20">
+    <div class="flex items-center gap-3">
+      <button class="px-5 h-12 rounded-full bg-sky-500/20 border border-sky-400/50 flex items-center gap-2.5 text-[18px] font-semibold text-white"><span class="material-symbols-outlined text-[24px] text-sky-400">settings</span><span>Настройки</span></button>
+      <button class="px-5 h-12 rounded-full cc4-pill flex items-center text-[18px] font-semibold text-slate-100 hover:bg-white/15 transition-colors"><span>Я.Музыка</span></button>
+      <button class="px-5 h-12 rounded-full cc4-pill flex items-center text-[18px] font-semibold text-slate-100 hover:bg-white/15 transition-colors"><span>Я.Навигатор</span></button>
+    </div>
+    <div class="flex items-center gap-5 text-slate-100">
+      <div class="flex items-center gap-2 text-[20px] font-semibold"><span class="material-symbols-outlined text-[26px] text-slate-200 icon-filled">cloud</span><span class="tabular-nums">7°C</span></div>
+      <span class="material-symbols-outlined text-[26px] text-slate-300">bluetooth_connected</span>
+      <span class="material-symbols-outlined text-[26px] text-slate-300">signal_cellular_alt</span>
+      <div class="relative flex items-center"><span class="material-symbols-outlined text-[26px] text-slate-100">wifi</span><span class="w-2.5 h-2.5 rounded-full bg-emerald-400 absolute -bottom-0.5 -right-0.5"></span></div>
+      <button class="px-5 h-12 rounded-full cc4-pill flex items-center gap-2 text-[18px] font-semibold tabular-nums"><span class="material-symbols-outlined text-[24px] icon-filled">volume_up</span><span>12</span><span class="material-symbols-outlined text-[22px] text-slate-300">keyboard_arrow_down</span></button>
+      <span class="text-[26px] font-semibold tracking-tight tabular-nums pl-1">01:55</span>
+    </div>
+  </header>
+
+  <!-- Main Settings Shell -->
+  <div class="flex-1 flex items-stretch px-5 pb-3.5 pt-1 gap-4 overflow-hidden">
+
+    <!-- Left Category Rail (320px) -->
+    <nav class="w-[320px] shrink-0 cc4-glass p-4 flex flex-col justify-between">
+      <div class="flex flex-col gap-2">
+        <div class="px-3 py-1 text-[14px] font-semibold uppercase tracking-wider text-slate-400">Настройки CC4 Pro</div>
+        <button class="w-full px-4 py-4 rounded-2xl hover:bg-white/[0.06] flex items-center gap-3.5 text-slate-300 text-left"><span class="material-symbols-outlined text-[28px]">palette</span><span class="text-[18px] font-medium">Внешний вид</span></button>
+        <button class="w-full px-4 py-4 rounded-2xl hover:bg-white/[0.06] flex items-center gap-3.5 text-slate-300 text-left"><span class="material-symbols-outlined text-[28px]">grid_view</span><span class="text-[18px] font-medium">Сетка и док</span></button>
+        <button class="w-full px-4 py-4 rounded-2xl hover:bg-white/[0.06] flex items-center gap-3.5 text-slate-300 text-left"><span class="material-symbols-outlined text-[28px]">vertical_align_top</span><span class="text-[18px] font-medium">Шторка и панель</span></button>
+        <button class="w-full px-4 py-4 rounded-2xl bg-sky-500/20 border border-sky-400/50 flex items-center gap-3.5 text-white text-left"><span class="material-symbols-outlined text-[28px] text-sky-400 icon-filled">directions_car</span><span class="text-[18px] font-semibold">Авто и OBD2</span></button>
+        <button class="w-full px-4 py-4 rounded-2xl hover:bg-white/[0.06] flex items-center gap-3.5 text-slate-300 text-left"><span class="material-symbols-outlined text-[28px]">equalizer</span><span class="text-[18px] font-medium">Звук и Навигация</span></button>
+        <button class="w-full px-4 py-4 rounded-2xl hover:bg-white/[0.06] flex items-center gap-3.5 text-slate-300 text-left"><span class="material-symbols-outlined text-[28px]">memory</span><span class="text-[18px] font-medium">Система и память</span></button>
+      </div>
+      <div id="rail-obd-status" class="px-4 py-3 rounded-2xl bg-emerald-500/10 border border-emerald-400/25 text-[15px] text-emerald-300">
+        USB ELM327: Подключён<br><span class="text-slate-300 font-medium">FT232RL · 500 кбит/с · Mode 01</span>
+      </div>
+    </nav>
+
+    <!-- Right Content Panel -->
+    <main class="flex-1 cc4-glass p-6 flex flex-col gap-3.5 overflow-hidden justify-between">
+      <div class="flex items-center justify-between gap-4 shrink-0">
+        <div>
+          <h1 class="text-[28px] font-semibold text-white leading-tight">Автомобиль и телеметрия OBD2</h1>
+          <p class="text-[16px] text-slate-400 mt-0.5">Nissan Tiida C11 2011 · HR15DE 1.5, вариатор (CVT), FWD · USB ELM327</p>
+        </div>
+        <div id="header-obd-pill" class="px-5 py-2.5 rounded-full bg-emerald-500/15 border border-emerald-400/35 text-[16px] font-semibold text-emerald-300 flex items-center gap-2.5 shrink-0 tabular-nums">
+          <span id="header-obd-dot" class="w-3 h-3 rounded-full bg-emerald-400"></span>
+          <span id="header-obd-text">USB ELM327 · 14.1 В</span>
+        </div>
+      </div>
+
+      <!-- Telemetry Mode Toggle (С OBD2 / Без OBD2) -->
+      <div class="cc4-tile p-4 flex items-center justify-between gap-4 shrink-0">
+        <div>
+          <div class="text-[19px] font-semibold text-white">Режим телеметрии лаунчера</div>
+          <div class="text-[15px] text-slate-400 mt-0.5">При отключении скрываются виджеты OBD2 на главном экране и статус в шапке</div>
+        </div>
+        <div class="flex items-center gap-2 bg-[#12151B] p-1.5 rounded-2xl border border-white/[0.07] shrink-0">
+          <button onclick="setObdMode(true)" id="btn-mode-on" class="px-5 py-2.5 rounded-xl bg-sky-400 text-[#0F1115] text-[16px] font-bold transition-all">С OBD2 (USB)</button>
+          <button onclick="setObdMode(false)" id="btn-mode-off" class="px-5 py-2.5 rounded-xl text-slate-300 hover:text-white text-[16px] font-medium transition-all">Без OBD2 (GPS)</button>
+        </div>
+      </div>
+
+      <!-- USB ELM327 & Vehicle Profile Cards -->
+      <div class="grid grid-cols-2 gap-4 shrink-0">
+        <div class="cc4-tile p-4 flex flex-col justify-between gap-2.5">
+          <div class="flex items-center justify-between">
+            <span class="text-[19px] font-semibold text-white">Адаптер USB ELM327</span>
+            <span id="usb-badge" class="px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/30 text-emerald-300 text-[14px] font-semibold">Подключён</span>
+          </div>
+          <div class="text-[15px] text-slate-300">FT232RL / PIC18F25K80 · ISO 15765-4 CAN (500 кбит/с)</div>
+          <div class="text-[14px] text-slate-400">Освободите USB-порт, чтобы запустить CVTz50 или Car Scanner без конфликта</div>
+          <div class="flex items-center gap-2.5 mt-0.5">
+            <button onclick="toggleUsbPause()" id="btn-usb-pause" class="flex-1 py-3 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/35 text-[15px] font-semibold text-amber-300 flex items-center justify-center gap-2 transition-colors">
+              <span class="material-symbols-outlined text-[20px]">usb_off</span>
+              <span id="usb-pause-label">Пауза для CVTz50</span>
+            </button>
+            <button class="px-4 py-3 rounded-xl bg-white/[0.07] hover:bg-white/[0.12] border border-white/[0.08] text-[15px] font-semibold text-white tabular-nums">0 DTC</button>
+          </div>
+        </div>
+
+        <div class="cc4-tile p-4 flex flex-col justify-between gap-2.5">
+          <div class="flex items-center justify-between">
+            <span class="text-[19px] font-semibold text-white">Профиль Nissan Tiida C11</span>
+            <span class="px-3 py-1 rounded-full bg-sky-400/15 border border-sky-400/30 text-sky-300 text-[14px] font-semibold">HR15DE 1.5</span>
+          </div>
+          <div class="text-[15px] text-slate-300">2011 г. · Вариатор (CVT) · Передний привод (FWD)</div>
+          <div class="text-[14px] text-slate-400">Утечка АКБ оценивается косвенно по падению напряжения в покое между поездками</div>
+          <div class="flex items-center gap-2.5 mt-0.5">
+            <button class="flex-1 py-3 rounded-xl bg-sky-400/15 hover:bg-sky-400/25 border border-sky-400/35 text-[15px] font-semibold text-sky-300 flex items-center justify-center gap-2 transition-colors">
+              <span class="material-symbols-outlined text-[20px]">menu_book</span>
+              <span>Бортовой журнал</span>
+            </button>
+            <button class="px-4 py-3 rounded-xl bg-white/[0.07] hover:bg-white/[0.12] border border-white/[0.08] text-[15px] font-semibold text-slate-200">Mode 01 + ATRV</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- MAF Calibration & Warning Thresholds -->
+      <div class="cc4-tile p-4 flex items-center justify-between gap-5 shrink-0">
+        <div class="min-w-0">
+          <div class="text-[19px] font-semibold text-white">Калибровка расхода и пороги</div>
+          <div class="text-[14px] text-slate-400 mt-0.5">Поправка расхода по MAF (PID 01 10) и цветовые пороги предупреждений</div>
+        </div>
+        <div class="flex items-center gap-2.5 shrink-0 tabular-nums">
+          <div class="px-3.5 py-2.5 rounded-xl bg-[#12151B] border border-white/[0.08] flex items-center gap-2.5">
+            <div>
+              <div class="text-[12px] text-slate-400">Коэф. MAF</div>
+              <div id="maf-val" class="text-[19px] font-bold text-sky-300">×1.04</div>
+            </div>
+            <div class="flex flex-col gap-1">
+              <button onclick="stepMaf(0.01)" class="w-7 h-6 rounded-md bg-white/[0.08] hover:bg-white/[0.16] text-white text-[14px] font-bold flex items-center justify-center">+</button>
+              <button onclick="stepMaf(-0.01)" class="w-7 h-6 rounded-md bg-white/[0.08] hover:bg-white/[0.16] text-white text-[14px] font-bold flex items-center justify-center">−</button>
+            </div>
+          </div>
+          <div class="px-4 py-2.5 rounded-xl bg-[#12151B] border border-white/[0.08] text-center">
+            <div class="text-[12px] text-slate-400">Прогрев ОЖ</div>
+            <div class="text-[19px] font-bold text-sky-400">60 °C</div>
+          </div>
+          <div class="px-4 py-2.5 rounded-xl bg-[#12151B] border border-white/[0.08] text-center">
+            <div class="text-[12px] text-slate-400">Перегрев ОЖ</div>
+            <div class="text-[19px] font-bold text-rose-400">&gt; 98 °C</div>
+          </div>
+          <div class="px-4 py-2.5 rounded-xl bg-[#12151B] border border-white/[0.08] text-center">
+            <div class="text-[12px] text-slate-400">АКБ движ. / покой</div>
+            <div class="text-[19px] font-bold text-amber-400">&lt; 13.2 / 12.0 В</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Steering Wheel & Rear Camera (Direct Teyes CC3 System Apps) -->
+      <div class="grid grid-cols-2 gap-4 shrink-0">
+        <div class="cc4-tile p-4 flex items-center justify-between gap-4">
+          <div>
+            <div class="text-[18px] font-semibold text-white">Кнопки на руле (SWC Teyes)</div>
+            <div class="text-[14px] text-slate-400 mt-0.5">Обучено 6 кнопок (Vol+/–, Seek, Mode)</div>
+          </div>
+          <button class="px-5 py-3 rounded-xl bg-white/[0.08] hover:bg-white/[0.14] border border-white/[0.08] text-[15px] font-semibold text-white flex items-center gap-2 shrink-0">
+            <span>Обучить</span>
+            <span class="material-symbols-outlined text-[18px] text-sky-400">open_in_new</span>
+          </button>
+        </div>
+
+        <div class="cc4-tile p-4 flex items-center justify-between gap-4">
+          <div>
+            <div class="text-[18px] font-semibold text-white">Камера заднего вида (Teyes)</div>
+            <div class="text-[14px] text-slate-400 mt-0.5">Парковочные линии и задержка отключения</div>
+          </div>
+          <button class="px-5 py-3 rounded-xl bg-white/[0.08] hover:bg-white/[0.14] border border-white/[0.08] text-[15px] font-semibold text-white flex items-center gap-2 shrink-0">
+            <span>Камера</span>
+            <span class="material-symbols-outlined text-[18px] text-sky-400">open_in_new</span>
+          </button>
+        </div>
+      </div>
+    </main>
+
+    <!-- Universal Right-Side Functional Dock (132px wide, 3 System + 4 App Slots + 2 Utility) -->
+    <aside class="w-[132px] shrink-0 cc4-glass !rounded-[28px] py-3 px-2.5 flex flex-col items-center justify-between shadow-2xl">
+      <div class="flex flex-col items-center gap-1.5 w-full">
+        <button class="w-full py-2 rounded-[18px] bg-white/[0.06] hover:bg-white/15 border border-white/[0.06] flex flex-col items-center gap-1 text-slate-200 transition-all"><span class="material-symbols-outlined text-[32px]">home</span><span class="text-[15px] font-semibold leading-none">Домой</span></button>
+        <button class="w-full py-2 rounded-[18px] bg-white/[0.06] hover:bg-white/15 border border-white/[0.06] flex flex-col items-center gap-1 text-slate-200 transition-all"><span class="material-symbols-outlined text-[32px]">arrow_back</span><span class="text-[15px] font-semibold leading-none">Назад</span></button>
+        <button class="w-full py-2 rounded-[18px] bg-white/[0.06] hover:bg-white/15 border border-white/[0.06] flex flex-col items-center gap-1 text-slate-200 transition-all"><span class="material-symbols-outlined text-[32px]">filter_none</span><span class="text-[15px] font-semibold leading-none">Задачи</span></button>
+      </div>
+      <div class="w-20 h-[1px] bg-white/15"></div>
+      <div class="flex flex-col items-center gap-1.5 w-full">
+        <button class="w-full py-2 rounded-[18px] bg-white/[0.06] hover:bg-white/15 border border-white/[0.06] flex flex-col items-center gap-1 text-slate-200 transition-all"><span class="material-symbols-outlined text-[32px]">map</span><span class="text-[15px] font-semibold leading-none">Карты</span></button>
+        <button class="w-full py-2 rounded-[18px] bg-white/[0.06] hover:bg-white/15 border border-white/[0.06] flex flex-col items-center gap-1 text-slate-200 transition-all"><span class="material-symbols-outlined text-[32px]">music_note</span><span class="text-[15px] font-semibold leading-none">Музыка</span></button>
+        <button class="w-full py-2 rounded-[18px] bg-white/[0.06] hover:bg-white/15 border border-white/[0.06] flex flex-col items-center gap-1 text-slate-200 transition-all"><span class="material-symbols-outlined text-[32px]">contacts</span><span class="text-[15px] font-semibold leading-none">Контакты</span></button>
+        <button class="w-full py-2 rounded-[18px] bg-white/[0.06] hover:bg-white/15 border border-white/[0.06] flex flex-col items-center gap-1 text-slate-200 transition-all"><span class="material-symbols-outlined text-[32px]">call</span><span class="text-[15px] font-semibold leading-none">Вызов</span></button>
+      </div>
+      <div class="w-20 h-[1px] bg-white/15"></div>
+      <div class="flex flex-col items-center gap-1.5 w-full">
+        <button class="w-full py-2 rounded-[18px] bg-white/[0.06] hover:bg-white/15 border border-white/[0.06] flex flex-col items-center gap-1 text-slate-200 transition-all"><span class="material-symbols-outlined text-[32px]">splitscreen</span><span class="text-[15px] font-semibold leading-none">Сплит</span></button>
+        <button class="w-full py-2 rounded-[18px] bg-sky-500/25 border border-sky-400/50 text-sky-200 flex flex-col items-center gap-1 shadow transition-all"><span class="material-symbols-outlined text-[32px] icon-filled">settings</span><span class="text-[15px] font-bold leading-none">Настр.</span></button>
+      </div>
+    </aside>
+
+  </div>
+
+  <script>
+    let usbPaused = false;
+    let mafCoef = 1.04;
+
+    function setObdMode(on) {
+      const btnOn = document.getElementById('btn-mode-on');
+      const btnOff = document.getElementById('btn-mode-off');
+      if (on) {
+        btnOn.className = 'px-5 py-2.5 rounded-xl bg-sky-400 text-[#0F1115] text-[16px] font-bold transition-all';
+        btnOff.className = 'px-5 py-2.5 rounded-xl text-slate-300 hover:text-white text-[16px] font-medium transition-all';
+      } else {
+        btnOff.className = 'px-5 py-2.5 rounded-xl bg-sky-400 text-[#0F1115] text-[16px] font-bold transition-all';
+        btnOn.className = 'px-5 py-2.5 rounded-xl text-slate-300 hover:text-white text-[16px] font-medium transition-all';
+      }
+    }
+
+    function toggleUsbPause() {
+      usbPaused = !usbPaused;
+      const badge = document.getElementById('usb-badge');
+      const btn = document.getElementById('btn-usb-pause');
+      const label = document.getElementById('usb-pause-label');
+      const pill = document.getElementById('header-obd-pill');
+      const dot = document.getElementById('header-obd-dot');
+      const text = document.getElementById('header-obd-text');
+      const rail = document.getElementById('rail-obd-status');
+
+      if (usbPaused) {
+        badge.className = 'px-3 py-1 rounded-full bg-amber-500/15 border border-amber-400/35 text-amber-300 text-[14px] font-semibold';
+        badge.textContent = 'На паузе (CVTz50)';
+        btn.className = 'flex-1 py-3 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/35 text-[15px] font-semibold text-emerald-300 flex items-center justify-center gap-2 transition-colors';
+        label.textContent = 'Возобновить USB';
+        pill.className = 'px-5 py-2.5 rounded-full bg-amber-500/15 border border-amber-400/35 text-[16px] font-semibold text-amber-300 flex items-center gap-2.5 shrink-0 tabular-nums';
+        dot.className = 'w-3 h-3 rounded-full bg-amber-400';
+        text.textContent = 'USB на паузе · CVTz50';
+        rail.className = 'px-4 py-3 rounded-2xl bg-amber-500/10 border border-amber-400/25 text-[15px] text-amber-300';
+        rail.innerHTML = 'USB ELM327: На паузе<br /><span class="text-slate-300 font-medium">Порт свободен для CVTz50</span>';
+      } else {
+        badge.className = 'px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/30 text-emerald-300 text-[14px] font-semibold';
+        badge.textContent = 'Подключён';
+        btn.className = 'flex-1 py-3 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/35 text-[15px] font-semibold text-amber-300 flex items-center justify-center gap-2 transition-colors';
+        label.textContent = 'Пауза для CVTz50';
+        pill.className = 'px-5 py-2.5 rounded-full bg-emerald-500/15 border border-emerald-400/35 text-[16px] font-semibold text-emerald-300 flex items-center gap-2.5 shrink-0 tabular-nums';
+        dot.className = 'w-3 h-3 rounded-full bg-emerald-400';
+        text.textContent = 'USB ELM327 · 14.1 В';
+        rail.className = 'px-4 py-3 rounded-2xl bg-emerald-500/10 border border-emerald-400/25 text-[15px] text-emerald-300';
+        rail.innerHTML = 'USB ELM327: Подключён<br /><span class="text-slate-300 font-medium">FT232RL · 500 кбит/с · Mode 01</span>';
+      }
+    }
+
+    function stepMaf(delta) {
+      mafCoef = Math.max(0.80, Math.min(1.30, +(mafCoef + delta).toFixed(2)));
+      document.getElementById('maf-val').textContent = '×' + mafCoef.toFixed(2);
+    }
+  </script>
+
+
+</body></html>

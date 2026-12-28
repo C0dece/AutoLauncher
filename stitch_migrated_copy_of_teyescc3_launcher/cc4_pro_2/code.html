@@ -1,0 +1,425 @@
+<!DOCTYPE html><html class="dark" lang="ru"><head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Teyes CC4 Pro — Недавние приложения (Задачи)</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto+Flex:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+  <style data-stitch-css-vh="3a93c592ed5b9b76===
+    * { box-sizing: border-box; user-select: none; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0; padding: 0; width: 100%; height: 100vh; overflow: hidden;
+      font-family: &#39;Roboto Flex&#39;, system-ui, sans-serif; color: #F8FAFC;
+      background-color: #0F1115;
+    }
+    .cc4-wallpaper {
+      background:
+        radial-gradient(ellipse 75% 45% at 50% 0%, rgba(56, 189, 248, 0.12) 0%, transparent 65%),
+        linear-gradient(180deg, #0F1115 0%, #141820 100%);
+    }
+    .cc4-glass {
+      background: rgba(24, 28, 36, 0.72);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      border-radius: 24px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.36);
+    }
+    .cc4-pill {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+    }
+    .task-card {
+      transition: transform 0.25s ease, opacity 0.25s ease, border-color 0.2s ease;
+    }
+    .task-card:hover {
+      border-color: rgba(56, 189, 248, 0.45);
+    }
+    .task-card.dismissing {
+      transform: translateY(-120px) scale(0.92);
+      opacity: 0;
+    }
+    .material-symbols-outlined { font-variation-settings: &#39;FILL&#39; 0, &#39;wght&#39; 400, &#39;GRAD&#39; 0, &#39;opsz&#39; 24; }
+    .icon-filled { font-variation-settings: &#39;FILL&#39; 1, &#39;wght&#39; 400, &#39;GRAD&#39; 0, &#39;opsz&#39; 24; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+  ">
+    * { box-sizing: border-box; user-select: none; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0; padding: 0; width: 100%; height: 1024px; overflow: hidden;
+      font-family: 'Roboto Flex', system-ui, sans-serif; color: #F8FAFC;
+      background-color: #0F1115;
+    }
+    .cc4-wallpaper {
+      background:
+        radial-gradient(ellipse 75% 45% at 50% 0%, rgba(56, 189, 248, 0.12) 0%, transparent 65%),
+        linear-gradient(180deg, #0F1115 0%, #141820 100%);
+    }
+    .cc4-glass {
+      background: rgba(24, 28, 36, 0.72);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      border-radius: 24px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.36);
+    }
+    .cc4-pill {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+    }
+    .task-card {
+      transition: transform 0.25s ease, opacity 0.25s ease, border-color 0.2s ease;
+    }
+    .task-card:hover {
+      border-color: rgba(56, 189, 248, 0.45);
+    }
+    .task-card.dismissing {
+      transform: translateY(-120px) scale(0.92);
+      opacity: 0;
+    }
+    .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+    .icon-filled { font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+  </style>
+</head>
+<body class="cc4-wallpaper relative flex flex-col justify-between">
+
+  <!-- 1. Top Status Bar (72px 9-inch automotive scale) -->
+  <header class="w-full h-[72px] px-6 flex items-center justify-between shrink-0 z-20">
+    <div class="flex items-center gap-3">
+      <button class="px-5 h-12 rounded-full cc4-pill flex items-center gap-2 text-[18px] font-semibold text-slate-100 hover:bg-white/20 transition-colors">
+        <span class="material-symbols-outlined text-[24px] text-sky-300">filter_none</span>
+        <span>Задачи (4)</span>
+      </button>
+      <button class="px-5 h-12 rounded-full cc4-pill flex items-center text-[18px] font-semibold text-slate-100 hover:bg-white/20 transition-colors">
+        <span>Я.Навигатор</span>
+      </button>
+      <button class="px-5 h-12 rounded-full cc4-pill flex items-center text-[18px] font-semibold text-slate-100 hover:bg-white/20 transition-colors">
+        <span>Я.Музыка</span>
+      </button>
+    </div>
+
+    <div class="flex items-center gap-5 text-slate-100">
+      <div class="flex items-center gap-2 text-[20px] font-semibold">
+        <span class="material-symbols-outlined text-[26px] text-slate-200 icon-filled">cloud</span>
+        <span class="tabular-nums">7°C</span>
+      </div>
+      <span class="material-symbols-outlined text-[26px] text-slate-300">bluetooth_connected</span>
+      <div class="relative flex items-center">
+        <span class="material-symbols-outlined text-[26px] text-slate-100">wifi</span>
+        <span class="w-2.5 h-2.5 rounded-full bg-sky-400 absolute -bottom-0.5 -right-0.5"></span>
+      </div>
+      <button class="px-5 h-12 rounded-full cc4-pill flex items-center gap-2 text-[18px] font-semibold tabular-nums">
+        <span class="material-symbols-outlined text-[24px] icon-filled">volume_up</span>
+        <span>12</span>
+        <span class="material-symbols-outlined text-[22px] text-slate-300">keyboard_arrow_down</span>
+      </button>
+      <span class="text-[26px] font-semibold tracking-tight tabular-nums pl-1">01:58</span>
+    </div>
+  </header>
+
+  <!-- 2. Main Workspace: Android Recents Carousel + Universal Right Dock -->
+  <div class="flex-1 flex items-stretch px-5 pb-3 pt-1 gap-4 overflow-hidden">
+
+    <main class="flex-1 flex flex-col gap-4 overflow-hidden">
+
+      <!-- Top Action Header -->
+      <div class="cc4-glass px-6 py-4 flex items-center justify-between shrink-0">
+        <div class="flex items-center gap-3.5">
+          <div class="w-11 h-11 rounded-[14px] bg-sky-500/20 border border-sky-400/40 flex items-center justify-center text-sky-300">
+            <span class="material-symbols-outlined text-[26px]">filter_none</span>
+          </div>
+          <div>
+            <h1 class="text-[23px] font-semibold text-white leading-tight">Недавние приложения</h1>
+            <p class="text-[15px] text-slate-400 leading-tight mt-0.5">Смахните карточку вверх или нажмите «×» для закрытия · «Сплит» для пары окон</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-3">
+          <div class="px-4 h-11 rounded-full bg-white/[0.05] border border-white/10 flex items-center gap-2 text-[15px] font-semibold text-slate-300 tabular-nums">
+            <span class="material-symbols-outlined text-[20px] text-sky-300">memory</span>
+            <span id="ramStatus">ОЗУ: 3.4 / 8.0 ГБ</span>
+          </div>
+          <button onclick="clearAllTasks()" class="px-5 h-11 rounded-full bg-white/10 hover:bg-rose-500/25 hover:border-rose-400/40 border border-white/10 text-[16px] font-semibold text-white flex items-center gap-2 transition-colors">
+            <span class="material-symbols-outlined text-[22px]">clear_all</span>
+            <span>Закрыть все</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Recents Cards Grid (4 large automotive cards side-by-side) -->
+      <div id="tasksGrid" class="flex-1 grid grid-cols-4 gap-4 overflow-hidden">
+
+        <!-- Task 1: Яндекс Навигатор -->
+        <article class="task-card cc4-glass p-4 flex flex-col gap-3 overflow-hidden">
+          <div class="flex items-center justify-between gap-2 shrink-0">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <div class="w-10 h-10 rounded-xl bg-sky-500/20 border border-sky-400/35 flex items-center justify-center text-sky-300 shrink-0">
+                <span class="material-symbols-outlined text-[22px] icon-filled">near_me</span>
+              </div>
+              <div class="min-w-0">
+                <div class="text-[17px] font-semibold text-white truncate">Я.Навигатор</div>
+                <div class="text-[12px] text-sky-300 truncate">Активно сейчас</div>
+              </div>
+            </div>
+            <button onclick="dismissTask(this)" class="w-10 h-10 rounded-full bg-white/10 hover:bg-rose-500/30 flex items-center justify-center text-slate-300 hover:text-white shrink-0 transition-colors" title="Закрыть">
+              <span class="material-symbols-outlined text-[22px]">close</span>
+            </button>
+          </div>
+
+          <!-- App Preview -->
+          <div class="flex-1 rounded-[18px] bg-[#1B1F27] border border-white/[0.07] p-4 flex flex-col justify-between relative overflow-hidden">
+            <div class="flex items-center justify-between">
+              <span class="px-3 py-1 rounded-full bg-sky-500/15 border border-sky-400/35 text-[12px] font-semibold text-sky-300">Карта открыта</span>
+              <span class="text-[13px] text-slate-400 tabular-nums">GPS 14 сп.</span>
+            </div>
+            <div class="my-auto flex flex-col items-center justify-center gap-3 py-4">
+              <div class="w-20 h-20 rounded-full bg-sky-500/15 border border-sky-400/30 flex items-center justify-center">
+                <span class="material-symbols-outlined text-[42px] text-sky-300 icon-filled">navigation</span>
+              </div>
+              <div class="text-center">
+                <div class="text-[18px] font-semibold text-white">Обзор карты</div>
+                <div class="text-[13px] text-slate-400 mt-0.5">Слой пробок активен</div>
+              </div>
+            </div>
+            <div class="flex items-center justify-between text-[12px] text-slate-400 border-t border-white/10 pt-2.5">
+              <span>ru.yandex.yandexnavi</span>
+              <span class="text-sky-300">420 МБ</span>
+            </div>
+          </div>
+
+          <!-- Bottom Card Actions -->
+          <div class="flex items-center gap-2 shrink-0">
+            <button class="flex-1 h-11 rounded-xl bg-white/10 hover:bg-white/20 text-[15px] font-semibold text-white flex items-center justify-center gap-1.5 transition-colors">
+              <span class="material-symbols-outlined text-[20px]">splitscreen</span>
+              <span>Сплит</span>
+            </button>
+            <button onclick="dismissTask(this)" class="h-11 px-3.5 rounded-xl bg-white/[0.06] hover:bg-white/15 text-[14px] font-medium text-slate-300 flex items-center justify-center transition-colors" title="Смахнуть вверх">
+              <span class="material-symbols-outlined text-[22px]">swipe_up</span>
+            </button>
+          </div>
+        </article>
+
+        <!-- Task 2: Яндекс Музыка -->
+        <article class="task-card cc4-glass p-4 flex flex-col gap-3 overflow-hidden">
+          <div class="flex items-center justify-between gap-2 shrink-0">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <div class="w-10 h-10 rounded-xl bg-sky-500/20 border border-sky-400/35 flex items-center justify-center text-sky-300 shrink-0">
+                <span class="material-symbols-outlined text-[22px] icon-filled">music_note</span>
+              </div>
+              <div class="min-w-0">
+                <div class="text-[17px] font-semibold text-white truncate">Я.Музыка</div>
+                <div class="text-[12px] text-slate-400 truncate">В фоне · MediaSession</div>
+              </div>
+            </div>
+            <button onclick="dismissTask(this)" class="w-10 h-10 rounded-full bg-white/10 hover:bg-rose-500/30 flex items-center justify-center text-slate-300 hover:text-white shrink-0 transition-colors" title="Закрыть">
+              <span class="material-symbols-outlined text-[22px]">close</span>
+            </button>
+          </div>
+
+          <div class="flex-1 rounded-[18px] bg-[#1B1F27] border border-white/[0.07] p-4 flex flex-col justify-between">
+            <div class="flex items-center justify-between">
+              <span class="px-3 py-1 rounded-full bg-white/10 text-[12px] font-semibold text-slate-200">Играет</span>
+              <span class="text-[13px] text-slate-400 tabular-nums">2:24 / 4:18</span>
+            </div>
+            <div class="my-auto flex flex-col items-center justify-center gap-3 py-4">
+              <div class="w-20 h-20 rounded-2xl bg-sky-500/15 border border-sky-400/30 flex items-center justify-center">
+                <span class="material-symbols-outlined text-[42px] text-sky-300 icon-filled">album</span>
+              </div>
+              <div class="text-center">
+                <div class="text-[18px] font-semibold text-white">Nightcall (Drive Edit)</div>
+                <div class="text-[13px] text-slate-400 mt-0.5">Kavinsky · Моя волна</div>
+              </div>
+            </div>
+            <div class="flex items-center justify-between text-[12px] text-slate-400 border-t border-white/10 pt-2.5">
+              <span>ru.yandex.music</span>
+              <span class="text-sky-300">290 МБ</span>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2 shrink-0">
+            <button class="flex-1 h-11 rounded-xl bg-white/10 hover:bg-white/20 text-[15px] font-semibold text-white flex items-center justify-center gap-1.5 transition-colors">
+              <span class="material-symbols-outlined text-[20px]">splitscreen</span>
+              <span>Сплит</span>
+            </button>
+            <button onclick="dismissTask(this)" class="h-11 px-3.5 rounded-xl bg-white/[0.06] hover:bg-white/15 text-[14px] font-medium text-slate-300 flex items-center justify-center transition-colors" title="Смахнуть вверх">
+              <span class="material-symbols-outlined text-[22px]">swipe_up</span>
+            </button>
+          </div>
+        </article>
+
+        <!-- Task 3: YouTube -->
+        <article class="task-card cc4-glass p-4 flex flex-col gap-3 overflow-hidden">
+          <div class="flex items-center justify-between gap-2 shrink-0">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <div class="w-10 h-10 rounded-xl bg-white/10 border border-white/15 flex items-center justify-center text-white shrink-0">
+                <span class="material-symbols-outlined text-[22px] icon-filled">smart_display</span>
+              </div>
+              <div class="min-w-0">
+                <div class="text-[17px] font-semibold text-white truncate">YouTube</div>
+                <div class="text-[12px] text-slate-400 truncate">Приостановлено</div>
+              </div>
+            </div>
+            <button onclick="dismissTask(this)" class="w-10 h-10 rounded-full bg-white/10 hover:bg-rose-500/30 flex items-center justify-center text-slate-300 hover:text-white shrink-0 transition-colors" title="Закрыть">
+              <span class="material-symbols-outlined text-[22px]">close</span>
+            </button>
+          </div>
+
+          <div class="flex-1 rounded-[18px] bg-[#1B1F27] border border-white/[0.07] p-4 flex flex-col justify-between">
+            <div class="flex items-center justify-between">
+              <span class="px-3 py-1 rounded-full bg-white/10 text-[12px] font-semibold text-slate-300">Пауза</span>
+              <span class="text-[13px] text-slate-400">1080p</span>
+            </div>
+            <div class="my-auto flex flex-col items-center justify-center gap-3 py-4">
+              <div class="w-20 h-20 rounded-full bg-white/10 border border-white/15 flex items-center justify-center">
+                <span class="material-symbols-outlined text-[42px] text-white icon-filled">play_arrow</span>
+              </div>
+              <div class="text-center">
+                <div class="text-[18px] font-semibold text-white">Видеоплеер</div>
+                <div class="text-[13px] text-slate-400 mt-0.5">Главная лента · Подписки</div>
+              </div>
+            </div>
+            <div class="flex items-center justify-between text-[12px] text-slate-400 border-t border-white/10 pt-2.5">
+              <span>com.google.android.youtube</span>
+              <span class="text-sky-300">380 МБ</span>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2 shrink-0">
+            <button class="flex-1 h-11 rounded-xl bg-white/10 hover:bg-white/20 text-[15px] font-semibold text-white flex items-center justify-center gap-1.5 transition-colors">
+              <span class="material-symbols-outlined text-[20px]">splitscreen</span>
+              <span>Сплит</span>
+            </button>
+            <button onclick="dismissTask(this)" class="h-11 px-3.5 rounded-xl bg-white/[0.06] hover:bg-white/15 text-[14px] font-medium text-slate-300 flex items-center justify-center transition-colors" title="Смахнуть вверх">
+              <span class="material-symbols-outlined text-[22px]">swipe_up</span>
+            </button>
+          </div>
+        </article>
+
+        <!-- Task 4: Car Scanner / OBD2 -->
+        <article class="task-card cc4-glass p-4 flex flex-col gap-3 overflow-hidden">
+          <div class="flex items-center justify-between gap-2 shrink-0">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <div class="w-10 h-10 rounded-xl bg-sky-500/20 border border-sky-400/35 flex items-center justify-center text-sky-300 shrink-0">
+                <span class="material-symbols-outlined text-[22px]">speed</span>
+              </div>
+              <div class="min-w-0">
+                <div class="text-[17px] font-semibold text-white truncate">Car Scanner</div>
+                <div class="text-[12px] text-sky-300 truncate">ELM327 · HR15DE</div>
+              </div>
+            </div>
+            <button onclick="dismissTask(this)" class="w-10 h-10 rounded-full bg-white/10 hover:bg-rose-500/30 flex items-center justify-center text-slate-300 hover:text-white shrink-0 transition-colors" title="Закрыть">
+              <span class="material-symbols-outlined text-[22px]">close</span>
+            </button>
+          </div>
+
+          <div class="flex-1 rounded-[18px] bg-[#1B1F27] border border-white/[0.07] p-4 flex flex-col justify-between tabular-nums">
+            <div class="flex items-center justify-between">
+              <span class="px-3 py-1 rounded-full bg-sky-500/15 border border-sky-400/35 text-[12px] font-semibold text-sky-300">Подключено</span>
+              <span class="text-[13px] text-slate-400">CAN 500k</span>
+            </div>
+            <div class="grid grid-cols-2 gap-2.5 my-auto py-2">
+              <div class="rounded-xl bg-white/[0.04] border border-white/10 p-3">
+                <div class="text-[11px] text-slate-400">ОЖ ДВС</div>
+                <div class="text-[22px] font-semibold text-white">88°C</div>
+              </div>
+              <div class="rounded-xl bg-white/[0.04] border border-white/10 p-3">
+                <div class="text-[11px] text-slate-400">CVTF</div>
+                <div class="text-[22px] font-semibold text-sky-300">72°C</div>
+              </div>
+              <div class="rounded-xl bg-white/[0.04] border border-white/10 p-3">
+                <div class="text-[11px] text-slate-400">АКБ</div>
+                <div class="text-[22px] font-semibold text-white">14.1V</div>
+              </div>
+              <div class="rounded-xl bg-white/[0.04] border border-white/10 p-3">
+                <div class="text-[11px] text-slate-400">DTC</div>
+                <div class="text-[22px] font-semibold text-sky-300">0</div>
+              </div>
+            </div>
+            <div class="flex items-center justify-between text-[12px] text-slate-400 border-t border-white/10 pt-2.5">
+              <span>com.ovz.carscanner</span>
+              <span class="text-sky-300">145 МБ</span>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2 shrink-0">
+            <button class="flex-1 h-11 rounded-xl bg-white/10 hover:bg-white/20 text-[15px] font-semibold text-white flex items-center justify-center gap-1.5 transition-colors">
+              <span class="material-symbols-outlined text-[20px]">splitscreen</span>
+              <span>Сплит</span>
+            </button>
+            <button onclick="dismissTask(this)" class="h-11 px-3.5 rounded-xl bg-white/[0.06] hover:bg-white/15 text-[14px] font-medium text-slate-300 flex items-center justify-center transition-colors" title="Смахнуть вверх">
+              <span class="material-symbols-outlined text-[22px]">swipe_up</span>
+            </button>
+          </div>
+        </article>
+
+      </div>
+
+      <!-- Empty State (Hidden until all tasks cleared) -->
+      <div id="emptyState" class="hidden flex-1 cc4-glass flex-col items-center justify-center gap-3 text-center">
+        <span class="material-symbols-outlined text-[56px] text-slate-500">done_all</span>
+        <div class="text-[24px] font-semibold text-white">Нет открытых приложений</div>
+        <div class="text-[16px] text-slate-400">Оперативная память освобождена</div>
+      </div>
+
+    </main>
+
+    <!-- Universal Right-Side Functional Dock (132px wide, 3 System + 4 App Slots + 2 Utility) -->
+    <aside class="w-[132px] shrink-0 cc4-glass !rounded-[28px] py-3 px-2.5 flex flex-col items-center justify-between shadow-2xl">
+      <div class="flex flex-col items-center gap-1.5 w-full">
+        <button class="w-full py-2 rounded-[18px] bg-white/[0.06] hover:bg-white/15 border border-white/[0.06] flex flex-col items-center gap-1 text-slate-200 transition-all"><span class="material-symbols-outlined text-[32px]">home</span><span class="text-[15px] font-semibold leading-none">Домой</span></button>
+        <button class="w-full py-2 rounded-[18px] bg-white/[0.06] hover:bg-white/15 border border-white/[0.06] flex flex-col items-center gap-1 text-slate-200 transition-all"><span class="material-symbols-outlined text-[32px]">arrow_back</span><span class="text-[15px] font-semibold leading-none">Назад</span></button>
+        <button class="w-full py-2 rounded-[18px] bg-sky-500/25 border border-sky-400/50 text-sky-200 flex flex-col items-center gap-1 shadow transition-all"><span class="material-symbols-outlined text-[32px]">filter_none</span><span class="text-[15px] font-bold leading-none">Задачи</span></button>
+      </div>
+      <div class="w-20 h-[1px] bg-white/15"></div>
+      <div class="flex flex-col items-center gap-1.5 w-full">
+        <button class="w-full py-2 rounded-[18px] bg-white/[0.06] hover:bg-white/15 border border-white/[0.06] flex flex-col items-center gap-1 text-slate-200 transition-all"><span class="material-symbols-outlined text-[32px]">map</span><span class="text-[15px] font-semibold leading-none">Карты</span></button>
+        <button class="w-full py-2 rounded-[18px] bg-white/[0.06] hover:bg-white/15 border border-white/[0.06] flex flex-col items-center gap-1 text-slate-200 transition-all"><span class="material-symbols-outlined text-[32px]">music_note</span><span class="text-[15px] font-semibold leading-none">Музыка</span></button>
+        <button class="w-full py-2 rounded-[18px] bg-white/[0.06] hover:bg-white/15 border border-white/[0.06] flex flex-col items-center gap-1 text-slate-200 transition-all"><span class="material-symbols-outlined text-[32px]">contacts</span><span class="text-[15px] font-semibold leading-none">Контакты</span></button>
+        <button class="w-full py-2 rounded-[18px] bg-white/[0.06] hover:bg-white/15 border border-white/[0.06] flex flex-col items-center gap-1 text-slate-200 transition-all"><span class="material-symbols-outlined text-[32px]">call</span><span class="text-[15px] font-semibold leading-none">Вызов</span></button>
+      </div>
+      <div class="w-20 h-[1px] bg-white/15"></div>
+      <div class="flex flex-col items-center gap-1.5 w-full">
+        <button class="w-full py-2 rounded-[18px] bg-white/[0.06] hover:bg-white/15 border border-white/[0.06] flex flex-col items-center gap-1 text-slate-200 transition-all"><span class="material-symbols-outlined text-[32px]">splitscreen</span><span class="text-[15px] font-semibold leading-none">Сплит</span></button>
+        <button class="w-full py-2 rounded-[18px] bg-white/[0.06] hover:bg-white/15 border border-white/[0.06] flex flex-col items-center gap-1 text-slate-200 transition-all"><span class="material-symbols-outlined text-[32px]">settings</span><span class="text-[15px] font-semibold leading-none">Настр.</span></button>
+      </div>
+    </aside>
+
+  </div>
+
+  <script>
+    function updateEmptyState() {
+      const grid = document.getElementById('tasksGrid');
+      const cards = grid.querySelectorAll('.task-card');
+      const ram = document.getElementById('ramStatus');
+      if (cards.length === 0) {
+        grid.classList.add('hidden');
+        const empty = document.getElementById('emptyState');
+        empty.classList.remove('hidden');
+        empty.classList.add('flex');
+        ram.textContent = 'ОЗУ: 3.1 / 4.0 ГБ';
+      } else {
+        const free = (3.1 - cards.length * 0.18).toFixed(1);
+        ram.textContent = `ОЗУ: ${free} / 4.0 ГБ`;
+      }
+    }
+
+    function dismissTask(btn) {
+      const card = btn.closest('.task-card');
+      card.classList.add('dismissing');
+      setTimeout(() => {
+        card.remove();
+        updateEmptyState();
+      }, 240);
+    }
+
+    function clearAllTasks() {
+      document.querySelectorAll('.task-card').forEach(c => c.classList.add('dismissing'));
+      setTimeout(() => {
+        document.querySelectorAll('.task-card').forEach(c => c.remove());
+        updateEmptyState();
+      }, 250);
+    }
+  </script>
+
+
+</body></html>

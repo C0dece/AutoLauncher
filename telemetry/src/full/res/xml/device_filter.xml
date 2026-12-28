@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- FTDI FT232RL (ELM327 USB v1.5 FT232RL + PIC18F25K80): 0x0403 / 0x6001 -->
+    <usb-device vendor-id="1027" product-id="24577" />
+    <!-- FTDI FT231X / FT230X: 0x0403 / 0x6015 -->
+    <usb-device vendor-id="1027" product-id="24597" />
+
+    <!-- WCH CH340: 0x1A86 / 0x7523 -->
+    <usb-device vendor-id="6790" product-id="29987" />
+    <!-- WCH CH341: 0x1A86 / 0x5523 -->
+    <usb-device vendor-id="6790" product-id="21795" />
+
+    <!-- Silicon Labs CP2102 / CP2104: 0x10C4 / 0xEA60 -->
+    <usb-device vendor-id="4292" product-id="60000" />
+</resources>

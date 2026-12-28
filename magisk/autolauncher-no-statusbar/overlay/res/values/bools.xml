@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Перекрывает android.overlay.navbar (priority=5, config_showNavigationBar=false),
+         чтобы на Teyes CC3 всегда работал нативный резерв 58dp справа через AutoLauncherDockHook. -->
+    <bool name="config_showNavigationBar">true</bool>
+</resources>
