@@ -5,6 +5,7 @@ package com.autolauncher.voice
  */
 sealed class VoiceCommand {
     data class Navigate(val navApp: NavApp, val query: String) : VoiceCommand()
+    data class Call(val target: String) : VoiceCommand()
     data object MediaPlayPause : VoiceCommand()
     data object MediaNext : VoiceCommand()
     data object MediaPrev : VoiceCommand()
@@ -67,6 +68,14 @@ object VoiceCommandParser {
             text.contains("пауза") || text.contains("останови музыку") || text.contains("стоп музыка") -> return VoiceCommand.MediaPlayPause
             text.contains("включи музыку") || text.contains("продолжи музыку") || text == "играй" -> return VoiceCommand.MediaPlayPause
             text == "домой" || text.contains("на главный экран") -> return VoiceCommand.GoHome
+        }
+
+        // Команда звонка ("позвони ...", "набери ...")
+        for (prefix in listOf("позвони ", "позвонить ", "набери ", "вызов ")) {
+            if (text.startsWith(prefix)) {
+                val target = text.removePrefix(prefix).trim()
+                if (target.isNotBlank()) return VoiceCommand.Call(target)
+            }
         }
 
         // Определение навигатора

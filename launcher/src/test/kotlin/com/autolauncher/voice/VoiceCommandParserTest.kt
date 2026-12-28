@@ -43,6 +43,17 @@ class VoiceCommandParserTest {
     }
 
     @Test
+    fun `parses call commands`() {
+        val byName = VoiceCommandParser.parse("Позвони маме")
+        assertTrue(byName is VoiceCommand.Call)
+        assertEquals("маме", (byName as VoiceCommand.Call).target)
+
+        val byNumber = VoiceCommandParser.parse("набери 89001234567")
+        assertTrue(byNumber is VoiceCommand.Call)
+        assertEquals("89001234567", (byNumber as VoiceCommand.Call).target)
+    }
+
+    @Test
     fun `parses media and volume commands`() {
         assertEquals(VoiceCommand.MediaNext, VoiceCommandParser.parse("следующий трек"))
         assertEquals(VoiceCommand.MediaPrev, VoiceCommandParser.parse("предыдущий трек"))

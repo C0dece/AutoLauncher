@@ -13,6 +13,9 @@ import android.media.ToneGenerator
 import android.net.Uri
 import android.os.Build
 import android.os.IBinder
+import android.provider.ContactsContract
+import android.telephony.PhoneStateListener
+import android.telephony.TelephonyManager
 import androidx.core.content.ContextCompat
 import com.autolauncher.core.log.AppLog
 import com.autolauncher.media.MediaControllerHub
@@ -76,6 +79,41 @@ class VoiceAssistantService : Service(), RecognitionListener {
     private var wakePhrase = DEFAULT_WAKE_PHRASE
     private var lastNonZeroVolume = 6
     private var toneGenerator: ToneGenerator? = null
+    private var telephonyManager: TelephonyManager? = null
+    private var callActive = false
+    private var wasListeningBeforeCall = false
+
+    @Suppress("DEPRECATION")
+    private val phoneStateListener = object : PhoneStateListener() {
+        override fun onCallStateChanged(state: Int, phoneNumber: String?) {
+            when (state) {
+                TelephonyManager.CALL_STATE_RINGING,
+                TelephonyManager.CALL_STATE_OFFHOOK -> {
+                    if (!callActive) {
+                        callActive = true
+                        wasListeningBeforeCall = speechService != null
+                        if (wasListeningBeforeCall) {
+                            AppLog.i(TAG, "Call active -> pausing Vosk microphone")
+                            stopListening()
+                            VoiceState.setStatus("Пауза (звонок)")
+                        }
+                    }
+                }
+                TelephonyManager.CALL_STATE_IDLE -> {
+                    if (callActive) {
+                        callActive = false
+                        if (wasListeningBeforeCall) {
+                            wasListeningBeforeCall = false
+                            model?.let {
+                                AppLog.i(TAG, "Call ended -> resuming Vosk wake-word")
+                                startListening(it, listenForCommand = false)
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
 
     override fun onBind(intent: Intent?): IBinder? = null
 
@@ -83,6 +121,9 @@ class VoiceAssistantService : Service(), RecognitionListener {
         super.onCreate()
         startForegroundCompat()
         toneGenerator = runCatching { ToneGenerator(AudioManager.STREAM_NOTIFICATION, 65) }.getOrNull()
+        telephonyManager = getSystemService(Context.TELEPHONY_SERVICE) as? TelephonyManager
+        @Suppress("DEPRECATION")
+        runCatching { telephonyManager?.listen(phoneStateListener, PhoneStateListener.LISTEN_CALL_STATE) }
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
@@ -116,6 +157,8 @@ class VoiceAssistantService : Service(), RecognitionListener {
     }
 
     override fun onDestroy() {
+        @Suppress("DEPRECATION")
+        runCatching { telephonyManager?.listen(phoneStateListener, PhoneStateListener.LISTEN_NONE) }
         stopListening()
         model?.close()
         model = null
@@ -246,6 +289,10 @@ class VoiceAssistantService : Service(), RecognitionListener {
                 VoiceState.setStatus("Маршрут: ${cmd.query} (${cmd.navApp.label})")
                 launchNavigation(cmd.navApp, cmd.query)
             }
+            is VoiceCommand.Call -> {
+                VoiceState.setStatus("Вызов: ${cmd.target}")
+                launchCall(cmd.target)
+            }
             VoiceCommand.MediaPlayPause -> {
                 VoiceState.setStatus("Музыка: пауза / воспроизведение")
                 MediaControllerHub.playPause()
@@ -297,6 +344,51 @@ class VoiceAssistantService : Service(), RecognitionListener {
                 )
             }
         }
+    }
+
+    private fun launchCall(target: String) {
+        val digits = target.filter { it.isDigit() || it == '+' }
+        val resolvedNumber = when {
+            digits.length >= 3 -> digits
+            else -> lookupPhoneNumberByName(target)
+        }
+        val intent = if (!resolvedNumber.isNullOrBlank()) {
+            Intent(Intent.ACTION_DIAL, Uri.parse("tel:$resolvedNumber")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        } else {
+            // Если номер не найден — открываем штатную BT-звонилку Teyes (com.syu.bt)
+            val btIntent = packageManager.getLaunchIntentForPackage(com.autolauncher.core.util.TeyesSystemApps.BLUETOOTH.packageName)
+            (btIntent ?: Intent(Intent.ACTION_DIAL)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        }
+        runCatching { startActivity(intent) }
+    }
+
+    private fun lookupPhoneNumberByName(nameQuery: String): String? {
+        if (ContextCompat.checkSelfPermission(this, Manifest.permission.READ_CONTACTS) != PackageManager.PERMISSION_GRANTED) {
+            return null
+        }
+        val needle = nameQuery.lowercase().trim()
+        return runCatching {
+            contentResolver.query(
+                ContactsContract.CommonDataKinds.Phone.CONTENT_URI,
+                arrayOf(
+                    ContactsContract.CommonDataKinds.Phone.DISPLAY_NAME,
+                    ContactsContract.CommonDataKinds.Phone.NUMBER,
+                ),
+                null,
+                null,
+                null,
+            )?.use { cursor ->
+                val nameIdx = cursor.getColumnIndex(ContactsContract.CommonDataKinds.Phone.DISPLAY_NAME)
+                val numIdx = cursor.getColumnIndex(ContactsContract.CommonDataKinds.Phone.NUMBER)
+                while (cursor.moveToNext()) {
+                    val display = if (nameIdx >= 0) cursor.getString(nameIdx).orEmpty().lowercase() else ""
+                    if (display.contains(needle) && numIdx >= 0) {
+                        return@use cursor.getString(numIdx)?.trim()
+                    }
+                }
+                null
+            }
+        }.getOrNull()
     }
 
     private fun adjustVolume(delta: Int) {
