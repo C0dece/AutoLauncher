@@ -83,17 +83,19 @@ enum class GridPreset(val cols: Int, val rows: Int, val label: String) {
 }
 
 enum class StatusBarItem(val label: String) {
-    RECENTS("Недавние"),
+    NOTIFICATIONS("Уведомления"),
     WEATHER("Погода"),
+    OBD_STATE("OBD2: статус"),
+    VOLTAGE("OBD2: напряжение"),
+    COOLANT("OBD2: темп. ОЖ"),
+    RPM("OBD2: обороты"),
+    SPEED("OBD2: скорость"),
     BLUETOOTH("Bluetooth"),
-    CELLULAR("Сеть"),
+    CELLULAR("Сеть 4G"),
     WIFI("Wi-Fi"),
-    VOLUME("Громкость"),
-    CLOCK("Часы"),
+    VOLUME("Без звука"),
     DATE("Дата"),
-    VOLTAGE("Напряжение"),
-    COOLANT("Темп. ОЖ"),
-    OBD_STATE("OBD2"),
+    CLOCK("Часы"),
 }
 
 enum class ShadeTileItem(val label: String) {
@@ -207,10 +209,12 @@ data class LauncherSettings(
 ) {
     companion object {
         val DEFAULT_STATUS_BAR_ORDER = listOf(
-            StatusBarItem.RECENTS,
+            StatusBarItem.NOTIFICATIONS,
             StatusBarItem.OBD_STATE,
             StatusBarItem.VOLTAGE,
             StatusBarItem.COOLANT,
+            StatusBarItem.RPM,
+            StatusBarItem.SPEED,
             StatusBarItem.WEATHER,
             StatusBarItem.BLUETOOTH,
             StatusBarItem.CELLULAR,
@@ -220,6 +224,7 @@ data class LauncherSettings(
             StatusBarItem.CLOCK,
         )
         val DEFAULT_STATUS_BAR_ITEMS = setOf(
+            StatusBarItem.NOTIFICATIONS,
             StatusBarItem.WEATHER,
             StatusBarItem.BLUETOOTH,
             StatusBarItem.CELLULAR,

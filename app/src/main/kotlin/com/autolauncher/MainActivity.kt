@@ -65,6 +65,8 @@ class MainActivity : ComponentActivity() {
                     connected = telemetry.status == com.autolauncher.telemetry.TelemetryStatus.CONNECTED,
                     voltageV = telemetry.voltageV,
                     coolantTempC = telemetry.coolantTempC,
+                    rpm = telemetry.rpm,
+                    speedKmh = telemetry.speedKmh,
                 )
             }
             val media by MediaControllerHub.state.collectAsState()

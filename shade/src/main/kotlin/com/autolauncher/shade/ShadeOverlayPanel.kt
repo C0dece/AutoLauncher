@@ -242,6 +242,16 @@ fun ShadeOverlayPanel(
                     .clip(bottomShape)
                     .background(shadeBgBrush)
                     .border(1.dp, shadeBorderBrush, bottomShape)
+                    .draggable(
+                        orientation = Orientation.Vertical,
+                        state = rememberDraggableState { },
+                        onDragStopped = { velocity ->
+                            when {
+                                velocity > 240f && !expandedFull -> expandedFull = true
+                                velocity < -240f -> if (expandedFull) expandedFull = false else onClose()
+                            }
+                        },
+                    )
                     .clickable(enabled = false) {}
                     .padding(horizontal = 20.dp, vertical = 12.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp),
@@ -258,7 +268,7 @@ fun ShadeOverlayPanel(
                     ) {
                         Text(
                             text = timeText,
-                            color = Color.White,
+                            color = style.textPrimary,
                             fontSize = 22.sp,
                             fontWeight = FontWeight.SemiBold,
                         )
@@ -659,7 +669,7 @@ fun ShadeOverlayPanel(
                                         .fillMaxWidth()
                                         .height(3.dp)
                                         .clip(RoundedCornerShape(999.dp))
-                                        .background(Color(0x2EFFFFFF)),
+                                        .background(if (isLight) Color(0x240F172A) else Color(0x2EFFFFFF)),
                                 ) {
                                     if (progress > 0f) {
                                         Box(
@@ -744,9 +754,9 @@ fun ShadeOverlayPanel(
                     )
                 }
 
-                // Живые системные уведомления (показываются только при наличии, без пустого блока и кнопки теста)
+                // Живые системные уведомления показываются только при втором свайпе вниз (FULL).
                 val notifications by NotificationHub.notifications.collectAsState()
-                if (notifications.isNotEmpty() || expandedFull) {
+                if (expandedFull) {
                     Column(
                         modifier = Modifier
                             .fillMaxWidth()

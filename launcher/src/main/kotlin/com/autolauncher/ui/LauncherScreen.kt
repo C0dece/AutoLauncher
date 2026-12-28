@@ -1242,7 +1242,7 @@ private fun LauncherStatusBar(
         val orderedEnabledStatus = remember(settings.statusBarOrder, settings.statusBarItems) {
             settings.statusBarOrder.filter { it in settings.statusBarItems }
         }
-        val showRecentsInBar = StatusBarItem.RECENTS in settings.statusBarItems
+        val showRecentsInBar = false
         // Пилюли слева: 3 последних реально открытых приложения (если включено в настройках закрытой шторки)
         if (showRecentsInBar) {
             val recentPkgs by RecentAppsTracker.packages.collectAsState()
@@ -1315,7 +1315,10 @@ private fun LauncherStatusBar(
         // Остальные элементы закрытой шторки — строго в порядке из настроек
         orderedEnabledStatus.forEach { item ->
             when (item) {
-                StatusBarItem.RECENTS, StatusBarItem.WEATHER -> Unit
+                StatusBarItem.NOTIFICATIONS,
+                StatusBarItem.WEATHER,
+                StatusBarItem.RPM,
+                StatusBarItem.SPEED -> Unit
                 StatusBarItem.BLUETOOTH -> IconButton(
                     onClick = {
                         runCatching {

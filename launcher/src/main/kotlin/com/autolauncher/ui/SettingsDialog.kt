@@ -133,7 +133,7 @@ fun SettingsOverlay(
     val tabs = listOf(
         "Внешний вид" to Icons.Rounded.Palette,
         "Сетка и док" to Icons.Rounded.GridView,
-        "OBD2 и авто" to Icons.Rounded.DirectionsCar,
+        "OBD2" to Icons.Rounded.DirectionsCar,
         "Шторка" to Icons.Rounded.Layers,
         "Камера" to Icons.Rounded.Videocam,
         "Система" to Icons.Rounded.Tune,
@@ -824,7 +824,12 @@ private fun GridAndDockTab(
 
     HorizontalDivider(color = style.border)
 
-    SectionTitle("Навигатор по умолчанию")
+    SectionTitle("Автозапуск в фоне (для кнопок на руле)")
+    Text(
+        text = "Навигатор по умолчанию запускается для быстрой работы кнопок на руле и виджета карты.",
+        color = style.textSecondary,
+        fontSize = 12.sp,
+    )
     if (installedMaps.isEmpty()) {
         Text("Установленных навигаторов (geo:) не найдено.", color = style.textSecondary, fontSize = 12.sp)
     } else {
@@ -975,15 +980,6 @@ private fun ShadeTab(
     )
 
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Button(
-            onClick = {
-                NotificationHub.seedDemoNotifications()
-                ShadeController.open()
-            },
-            colors = ButtonDefaults.buttonColors(containerColor = style.accent, contentColor = style.onAccent),
-        ) {
-            Text("Показать тестовые уведомления")
-        }
         OutlinedButton(
             onClick = {
                 onUpdateSettings {
@@ -1033,14 +1029,6 @@ private fun ShadeTab(
                 colors = ButtonDefaults.buttonColors(containerColor = style.accent, contentColor = style.onAccent),
             ) { Text("Оригинальная Teyes") }
         }
-        OutlinedButton(
-            onClick = {
-                val ok = SystemUtils.launchFallbackHome(context)
-                if (!ok) {
-                    policyMessage = "Штатный лаунчер не найден"
-                }
-            },
-        ) { Text("Штатный лаунчер", color = style.textPrimary) }
     }
 
     SwitchRow(
@@ -1051,39 +1039,6 @@ private fun ShadeTab(
         },
     )
 
-    HorizontalDivider(color = style.border)
-
-    SectionTitle("Скрытие родной шторки и нижней панели (policy_control)")
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Button(
-            onClick = {
-                val ok = SystemUtils.setPolicyControl(context, "immersive.full=*")
-                onUpdateSettings { it.copy(immersiveStatusEnabled = ok) }
-                policyMessage = if (ok) "Скрыты верхняя шторка и нижняя панель во всех приложениях (immersive.full=*)" else "Нужно право WRITE_SECURE_SETTINGS (Bugjaeger)"
-            },
-            colors = ButtonDefaults.buttonColors(containerColor = style.accent, contentColor = style.onAccent),
-        ) {
-            Text("Скрыть всё (full)")
-        }
-        OutlinedButton(
-            onClick = {
-                val ok = SystemUtils.setPolicyControl(context, "immersive.status=*")
-                onUpdateSettings { it.copy(immersiveStatusEnabled = ok) }
-                policyMessage = if (ok) "Установлено: immersive.status=*" else "Нужно право WRITE_SECURE_SETTINGS (Bugjaeger)"
-            },
-        ) {
-            Text("Только шторку", color = style.textPrimary)
-        }
-        OutlinedButton(
-            onClick = {
-                val ok = SystemUtils.setPolicyControl(context, null)
-                onUpdateSettings { it.copy(immersiveStatusEnabled = false) }
-                policyMessage = if (ok) "Сброшено в null (безопасный режим)" else "Нужно право WRITE_SECURE_SETTINGS (Bugjaeger)"
-            },
-        ) {
-            Text("Сбросить в null", color = style.textPrimary)
-        }
-    }
     if (policyMessage != null) {
         Text(policyMessage!!, color = style.textSecondary, fontSize = 12.sp)
     }
@@ -1359,6 +1314,23 @@ private fun SystemAndAboutTab(
     HorizontalDivider(color = style.border)
     var confirmReboot by remember { mutableStateOf(false) }
     val rebootScope = rememberCoroutineScope()
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            text = "Аварийный выход в штатный лаунчер",
+            color = style.textPrimary,
+            fontSize = 14.sp,
+            fontWeight = FontWeight.Medium,
+        )
+        OutlinedButton(
+            onClick = { SystemUtils.launchFallbackHome(context) },
+        ) {
+            Text("Штатный лаунчер", color = style.textPrimary)
+        }
+    }
     Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.SpaceBetween,

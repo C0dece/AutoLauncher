@@ -124,13 +124,21 @@ object ShadeController {
         val connected: Boolean = false,
         val voltageV: Float? = null,
         val coolantTempC: Int? = null,
+        val rpm: Int? = null,
+        val speedKmh: Int? = null,
     )
 
     private val _obdStatus = MutableStateFlow(ObdStatusSnapshot())
     val obdStatus: StateFlow<ObdStatusSnapshot> = _obdStatus.asStateFlow()
 
-    fun updateObdStatus(connected: Boolean, voltageV: Float?, coolantTempC: Int?) {
-        _obdStatus.value = ObdStatusSnapshot(connected, voltageV, coolantTempC)
+    fun updateObdStatus(
+        connected: Boolean,
+        voltageV: Float?,
+        coolantTempC: Int?,
+        rpm: Int? = null,
+        speedKmh: Int? = null,
+    ) {
+        _obdStatus.value = ObdStatusSnapshot(connected, voltageV, coolantTempC, rpm, speedKmh)
     }
 
     private val _volumeLevel = MutableStateFlow(0)
@@ -816,11 +824,6 @@ private fun PersistentStatusBar(
     val timeText = remember(now) { SimpleDateFormat("HH:mm", Locale.getDefault()).format(now) }
     val dateText = remember(now) { SimpleDateFormat("EEEE, d MMMM yyyy", Locale.forLanguageTag("ru")).format(now) }
     val orderedEnabled = remember(statusBarOrder, statusBarItems) { statusBarOrder.filter { it in statusBarItems } }
-    // Последние приложения перенесены в правый док (без дублирования в статус-баре).
-    val showRecents = false
-    val showObdBadge = StatusBarItem.OBD_STATE in statusBarItems ||
-        StatusBarItem.VOLTAGE in statusBarItems ||
-        StatusBarItem.COOLANT in statusBarItems
     var pulled by remember { mutableStateOf(false) }
 
     val style = com.autolauncher.core.theme.LocalAutoLauncherStyle.current
@@ -869,110 +872,60 @@ private fun PersistentStatusBar(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            if (notifications.isNotEmpty()) {
-                Row(
-                    modifier = Modifier
-                        .height(20.dp)
-                        .clip(RoundedCornerShape(999.dp))
-                        .background(accent.copy(alpha = if (style.isLight) 0.16f else 0.22f))
-                        .padding(horizontal = 7.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(4.dp),
-                ) {
-                    Box(
-                        modifier = Modifier
-                            .size(6.dp)
-                            .clip(CircleShape)
-                            .background(accent),
-                    )
-                    Text(
-                        text = "${notifications.size}",
-                        color = style.textPrimary,
-                        fontSize = 10.5.sp,
-                        fontWeight = FontWeight.SemiBold,
-                    )
-                }
-            }
+            val pillBg = if (style.isLight) ComposeColor(0x140F172A) else ComposeColor(0x1AFFFFFF)
+            val obdDot = if (obdStatus.connected) ComposeColor(0xFF34D399) else style.textSecondary.copy(alpha = 0.6f)
+            // Единый порядок: слева до Spacer — уведомления/OBD2/погода; справа — системные индикаторы, дата и часы.
+            val leftSet = setOf(
+                StatusBarItem.NOTIFICATIONS,
+                StatusBarItem.OBD_STATE,
+                StatusBarItem.VOLTAGE,
+                StatusBarItem.COOLANT,
+                StatusBarItem.RPM,
+                StatusBarItem.SPEED,
+            )
+            val leftItems = orderedEnabled.filter { it in leftSet }
+            val rightItems = orderedEnabled.filter { it !in leftSet }
 
-            if (showObdBadge) {
-                val parts = buildList {
-                    if (StatusBarItem.OBD_STATE in statusBarItems && !obdStatus.connected) add("OBD")
-                    if (StatusBarItem.VOLTAGE in statusBarItems) {
-                        obdStatus.voltageV?.let { add(String.format(Locale.US, "%.1fV", it)) }
+            leftItems.forEach { item ->
+                when (item) {
+                    StatusBarItem.NOTIFICATIONS -> if (notifications.isNotEmpty()) {
+                        StatusBarPill(bg = accent.copy(alpha = if (style.isLight) 0.16f else 0.22f)) {
+                            Box(modifier = Modifier.size(6.dp).clip(CircleShape).background(accent))
+                            Text(text = "${notifications.size}", color = style.textPrimary, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+                        }
                     }
-                    if (StatusBarItem.COOLANT in statusBarItems) {
-                        obdStatus.coolantTempC?.let { add("${it}°C") }
+                    StatusBarItem.OBD_STATE -> StatusBarPill(bg = pillBg) {
+                        Box(modifier = Modifier.size(6.dp).clip(CircleShape).background(obdDot))
+                        Text(text = if (obdStatus.connected) "OBD" else "OBD —", color = style.textPrimary, fontSize = 11.sp, fontWeight = FontWeight.Medium)
                     }
-                }
-                if (parts.isNotEmpty()) {
-                    val dotColor = if (obdStatus.connected) ComposeColor(0xFF34D399) else style.textSecondary.copy(alpha = 0.6f)
-                    Row(
-                        modifier = Modifier
-                            .height(20.dp)
-                            .clip(RoundedCornerShape(999.dp))
-                            .background(if (style.isLight) ComposeColor(0x140F172A) else ComposeColor(0x1AFFFFFF))
-                            .padding(horizontal = 8.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(5.dp),
-                    ) {
-                        Box(
-                            modifier = Modifier
-                                .size(6.dp)
-                                .clip(CircleShape)
-                                .background(dotColor),
-                        )
-                        Text(
-                            text = parts.joinToString(" · "),
-                            color = style.textPrimary,
-                            fontSize = 10.5.sp,
-                            fontWeight = FontWeight.Medium,
-                        )
+                    StatusBarItem.VOLTAGE -> obdStatus.voltageV?.let { v ->
+                        StatusBarPill(bg = pillBg) {
+                            Text(text = String.format(Locale.US, "%.1fV", v), color = style.textPrimary, fontSize = 11.sp, fontWeight = FontWeight.Medium)
+                        }
                     }
-                }
-            }
-            if (showRecents) {
-                val recentPkgs by RecentAppsTracker.packages.collectAsState()
-                val tabs = remember(recentPkgs) {
-                    RecentAppsTracker.init(context)
-                    recentPkgs.take(3).mapNotNull { pkg ->
-                        runCatching {
-                            val info = context.packageManager.getApplicationInfo(pkg, 0)
-                            pkg to context.packageManager.getApplicationLabel(info).toString()
-                        }.getOrNull()
+                    StatusBarItem.COOLANT -> obdStatus.coolantTempC?.let { t ->
+                        StatusBarPill(bg = pillBg) {
+                            Text(text = "${t}°C", color = style.textPrimary, fontSize = 11.sp, fontWeight = FontWeight.Medium)
+                        }
                     }
-                }
-                tabs.forEach { (pkg, label) ->
-                    Row(
-                        modifier = Modifier
-                            .height(26.dp)
-                            .clip(RoundedCornerShape(999.dp))
-                            .background(ComposeColor(0x1CFFFFFF))
-                            .clickable {
-                                RecentAppsTracker.record(context, pkg)
-                                context.packageManager.getLaunchIntentForPackage(pkg)?.let {
-                                    context.startActivity(it.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-                                }
-                            }
-                            .padding(horizontal = 9.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Text(
-                            text = label,
-                            color = ComposeColor(0xFFF1F5F9),
-                            fontSize = 11.5.sp,
-                            fontWeight = FontWeight.SemiBold,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                        )
+                    StatusBarItem.RPM -> obdStatus.rpm?.let { r ->
+                        StatusBarPill(bg = pillBg) {
+                            Text(text = "$r rpm", color = style.textPrimary, fontSize = 11.sp, fontWeight = FontWeight.Medium)
+                        }
                     }
+                    StatusBarItem.SPEED -> obdStatus.speedKmh?.let { s ->
+                        StatusBarPill(bg = pillBg) {
+                            Text(text = "$s км/ч", color = style.textPrimary, fontSize = 11.sp, fontWeight = FontWeight.Medium)
+                        }
+                    }
+                    else -> Unit
                 }
             }
 
             Spacer(modifier = Modifier.weight(1f))
 
-            orderedEnabled.forEach { item ->
+            rightItems.forEach { item ->
                 when (item) {
-                    StatusBarItem.RECENTS -> Unit
                     StatusBarItem.WEATHER -> if (weather != null) {
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
@@ -1063,7 +1016,12 @@ private fun PersistentStatusBar(
                         fontSize = 16.sp,
                         fontWeight = FontWeight.SemiBold,
                     )
-                    StatusBarItem.VOLTAGE, StatusBarItem.COOLANT, StatusBarItem.OBD_STATE -> Unit
+                    StatusBarItem.NOTIFICATIONS,
+                    StatusBarItem.VOLTAGE,
+                    StatusBarItem.COOLANT,
+                    StatusBarItem.RPM,
+                    StatusBarItem.SPEED,
+                    StatusBarItem.OBD_STATE -> Unit
                 }
             }
         }
@@ -1078,6 +1036,23 @@ private fun PersistentStatusBar(
             )
         }
     }
+}
+
+@Composable
+private fun StatusBarPill(
+    bg: ComposeColor,
+    content: @Composable androidx.compose.foundation.layout.RowScope.() -> Unit,
+) {
+    Row(
+        modifier = Modifier
+            .height(20.dp)
+            .clip(RoundedCornerShape(999.dp))
+            .background(bg)
+            .padding(horizontal = 7.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(4.dp),
+        content = content,
+    )
 }
 
 @Composable
