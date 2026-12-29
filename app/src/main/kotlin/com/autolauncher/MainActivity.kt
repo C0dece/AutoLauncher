@@ -100,6 +100,7 @@ class MainActivity : ComponentActivity() {
                         obdSupported = BuildConfig.OBD_ENABLED,
                         edition = BuildConfig.EDITION_NAME,
                         versionName = BuildConfig.VERSION_NAME,
+                        defaultGistToken = BuildConfig.GIST_TOKEN,
                         mapSlotBounds = mapSlotBounds,
                         onMapSlotBoundsChanged = { nextBounds ->
                             mapSlotBounds = nextBounds

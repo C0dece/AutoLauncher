@@ -126,6 +126,7 @@ fun SettingsOverlay(
     edition: String,
     versionName: String,
     obdSupported: Boolean,
+    defaultGistToken: String = "",
     initialTab: Int = 0,
     onUpdateSettings: ((LauncherSettings) -> LauncherSettings) -> Unit,
     onReconnectObd: () -> Unit,
@@ -270,7 +271,7 @@ fun SettingsOverlay(
                         2 -> ObdTab(settings, obdSupported, onUpdateSettings, onReconnectObd)
                         3 -> ShadeTab(settings, onUpdateSettings)
                         4 -> CameraTab(settings, onUpdateSettings)
-                        5 -> SystemAndAboutTab(settings, edition, versionName, obdSupported, onUpdateSettings, onReconnectObd)
+                        5 -> SystemAndAboutTab(settings, edition, versionName, obdSupported, defaultGistToken, onUpdateSettings, onReconnectObd)
                     }
                 }
             }
@@ -1261,6 +1262,7 @@ private fun SystemAndAboutTab(
     edition: String,
     versionName: String,
     obdSupported: Boolean,
+    defaultGistToken: String = "",
     onUpdateSettings: ((LauncherSettings) -> LauncherSettings) -> Unit,
     onReconnectObd: () -> Unit,
 ) {
@@ -1383,7 +1385,10 @@ private fun SystemAndAboutTab(
 
     HorizontalDivider(color = style.border)
 
-    DiagnosticsPanel(edition = edition, gistToken = settings.gistToken)
+    DiagnosticsPanel(
+        edition = edition,
+        gistToken = settings.gistToken.trim().ifBlank { defaultGistToken },
+    )
 
     OutlinedButton(
         onClick = { showGistToken = !showGistToken },

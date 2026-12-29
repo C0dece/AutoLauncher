@@ -23,6 +23,11 @@ android {
         targetSdk = 34
         versionCode = 2
         versionName = "0.1.1"
+        val gistToken = (keystoreProps.getProperty("gistToken") ?: System.getenv("AUTOLAUNCHER_GIST_TOKEN") ?: "")
+            .trim()
+            .replace("\\", "\\\\")
+            .replace("\"", "\\\"")
+        buildConfigField("String", "GIST_TOKEN", "\"$gistToken\"")
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
