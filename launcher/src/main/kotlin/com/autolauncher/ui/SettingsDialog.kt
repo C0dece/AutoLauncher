@@ -92,6 +92,7 @@ import com.autolauncher.media.NotificationHub
 import com.autolauncher.shade.ShadeController
 import com.autolauncher.shade.ShadeOverlayService
 import com.autolauncher.updater.GitHubUpdater
+import com.autolauncher.updater.InstallResult
 import com.autolauncher.updater.UpdateCheckResult
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -1269,6 +1270,107 @@ private fun SystemAndAboutTab(
     val updater = remember { GitHubUpdater(context) }
     var refreshTick by remember { mutableIntStateOf(0) }
     var updateStatus by remember { mutableStateOf<String?>(null) }
+    var availableUpdate by remember { mutableStateOf<UpdateCheckResult.Available?>(null) }
+    var checkingUpdate by remember { mutableStateOf(false) }
+    var installingUpdate by remember { mutableStateOf(false) }
+    var showGistToken by remember { mutableStateOf(false) }
+
+    fun checkUpdates() {
+        if (checkingUpdate || installingUpdate) return
+        checkingUpdate = true
+        updateStatus = "Проверка обновлений..."
+        scope.launch {
+            when (
+                val res = updater.checkLatestRelease(
+                    owner = settings.githubOwner,
+                    repo = settings.githubRepo,
+                    currentVersionName = versionName,
+                    preferredFlavor = edition,
+                    allowAnyVersion = true,
+                )
+            ) {
+                is UpdateCheckResult.UpToDate -> {
+                    availableUpdate = null
+                    updateStatus = "Установлена актуальная версия ($versionName)."
+                }
+                is UpdateCheckResult.Error -> {
+                    availableUpdate = null
+                    updateStatus = "Не удалось проверить: ${res.message}"
+                }
+                is UpdateCheckResult.Available -> {
+                    availableUpdate = res
+                    updateStatus = when {
+                        res.isNewer -> "Доступно обновление ${res.tagName} (${res.apkAsset.name})."
+                        res.isSameVersion -> "Последний релиз ${res.tagName} совпадает с текущей версией ($versionName)."
+                        else -> "Доступен релиз ${res.tagName} (старше текущей $versionName — можно установить)."
+                    }
+                }
+            }
+            checkingUpdate = false
+        }
+    }
+
+    LaunchedEffect(Unit) {
+        checkUpdates()
+    }
+
+    SectionTitle("Обновление")
+    Text(
+        text = "Текущая версия: v$versionName • $edition • AutoLauncher",
+        color = style.textSecondary,
+        fontSize = 12.sp,
+    )
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        val pending = availableUpdate
+        if (pending != null) {
+            Button(
+                enabled = !checkingUpdate && !installingUpdate,
+                onClick = {
+                    installingUpdate = true
+                    updateStatus = "Загрузка ${pending.apkAsset.name}..."
+                    scope.launch {
+                        updater.downloadAndVerifyApk(pending).fold(
+                            onSuccess = { apk ->
+                                updateStatus = "Установка ${pending.tagName}..."
+                                when (val inst = updater.installApk(apk)) {
+                                    is InstallResult.RootInstalled -> updateStatus = "Готово! Установлена версия ${pending.tagName}."
+                                    is InstallResult.PromptLaunched -> updateStatus = "Подтвердите установку на экране."
+                                    is InstallResult.Failed -> updateStatus = "Ошибка установки: ${inst.message}"
+                                }
+                            },
+                            onFailure = { updateStatus = "Сбой загрузки: ${it.message}" },
+                        )
+                        installingUpdate = false
+                    }
+                },
+                colors = ButtonDefaults.buttonColors(containerColor = style.accent, contentColor = style.onAccent),
+                modifier = Modifier.weight(1f),
+            ) {
+                Text(
+                    when {
+                        pending.isNewer -> "Обновить до ${pending.tagName}"
+                        pending.isSameVersion -> "Переустановить ${pending.tagName}"
+                        else -> "Установить ${pending.tagName}"
+                    },
+                )
+            }
+        }
+        OutlinedButton(
+            enabled = !checkingUpdate && !installingUpdate,
+            onClick = { checkUpdates() },
+            modifier = if (pending != null) Modifier else Modifier.fillMaxWidth(),
+        ) {
+            Text(if (checkingUpdate) "Проверка..." else "Проверить", color = style.textPrimary)
+        }
+    }
+    if (updateStatus != null) {
+        Text(updateStatus!!, color = style.textSecondary, fontSize = 12.sp)
+    }
+
+    HorizontalDivider(color = style.border)
 
     SectionTitle("Проверка прав (Мастер первого запуска)")
     if (refreshTick >= 0) {
@@ -1281,63 +1383,27 @@ private fun SystemAndAboutTab(
 
     HorizontalDivider(color = style.border)
 
-    SectionTitle("Автообновление (GitHub Releases)")
-    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-        OutlinedTextField(
-            value = settings.githubOwner,
-            onValueChange = { v -> onUpdateSettings { it.copy(githubOwner = v) } },
-            label = { Text("Owner") },
-            singleLine = true,
-            modifier = Modifier.weight(1f),
-        )
-        OutlinedTextField(
-            value = settings.githubRepo,
-            onValueChange = { v -> onUpdateSettings { it.copy(githubRepo = v) } },
-            label = { Text("Repo") },
-            singleLine = true,
-            modifier = Modifier.weight(1f),
-        )
-    }
-    Button(
-        onClick = {
-            updateStatus = "Проверка последнего релиза..."
-            scope.launch {
-                when (val res = updater.checkLatestRelease(settings.githubOwner, settings.githubRepo, versionName, edition)) {
-                    is UpdateCheckResult.UpToDate -> updateStatus = "Установлена актуальная версия ($versionName)."
-                    is UpdateCheckResult.Error -> updateStatus = "Ошибка: ${res.message}"
-                    is UpdateCheckResult.Available -> {
-                        updateStatus = "Найдено ${res.tagName}, загрузка ${res.apkAsset.name}..."
-                        updater.downloadAndVerifyApk(res).fold(
-                            onSuccess = { apk ->
-                                updateStatus = "SHA-256 проверен. Запуск установки..."
-                                updater.installApk(apk)
-                            },
-                            onFailure = { updateStatus = "Сбой загрузки: ${it.message}" },
-                        )
-                    }
-                }
-            }
-        },
-        colors = ButtonDefaults.buttonColors(containerColor = style.accent, contentColor = style.onAccent),
-    ) {
-        Text("Проверить и обновить")
-    }
-    if (updateStatus != null) {
-        Text(updateStatus!!, color = style.textSecondary, fontSize = 12.sp)
-    }
-
-    HorizontalDivider(color = style.border)
-
-    SectionTitle("GitHub Gist токен (для отправки логов на ПК)")
-    OutlinedTextField(
-        value = settings.gistToken,
-        onValueChange = { v -> onUpdateSettings { it.copy(gistToken = v) } },
-        label = { Text("Fine-grained PAT (gists:write)") },
-        visualTransformation = PasswordVisualTransformation(),
-        singleLine = true,
-        modifier = Modifier.fillMaxWidth(),
-    )
     DiagnosticsPanel(edition = edition, gistToken = settings.gistToken)
+
+    OutlinedButton(
+        onClick = { showGistToken = !showGistToken },
+    ) {
+        Text(
+            if (showGistToken) "Скрыть токен Gist" else "Токен Gist (необязательно)",
+            color = style.textSecondary,
+            fontSize = 12.sp,
+        )
+    }
+    if (showGistToken) {
+        OutlinedTextField(
+            value = settings.gistToken,
+            onValueChange = { v -> onUpdateSettings { it.copy(gistToken = v) } },
+            label = { Text("GitHub PAT (gists:write)") },
+            visualTransformation = PasswordVisualTransformation(),
+            singleLine = true,
+            modifier = Modifier.fillMaxWidth(),
+        )
+    }
 
     HorizontalDivider(color = style.border)
     Text(

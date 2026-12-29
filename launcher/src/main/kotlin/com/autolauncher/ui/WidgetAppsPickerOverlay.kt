@@ -64,8 +64,10 @@ private enum class AppFilterTab(val label: String) {
 fun WidgetAppsPickerOverlay(
     widgetType: WidgetType,
     initialSelected: List<String>,
+    initialDefaultPackage: String = "",
     initialBarPosition: String = "bottom",
     onBarPositionChanged: ((String) -> Unit)? = null,
+    onSetDefaultPackage: ((String) -> Unit)? = null,
     onSave: (List<String>) -> Unit,
     onClose: () -> Unit,
 ) {
@@ -77,6 +79,7 @@ fun WidgetAppsPickerOverlay(
         mutableStateOf(if (widgetType == WidgetType.MEDIA) AppFilterTab.MEDIA else AppFilterTab.MAPS)
     }
     var selected by remember(initialSelected) { mutableStateOf(initialSelected.toSet()) }
+    var defaultPkg by remember(initialDefaultPackage) { mutableStateOf(initialDefaultPackage) }
     var barPos by remember(initialBarPosition) { mutableStateOf(initialBarPosition) }
 
     var mapApps by remember { mutableStateOf<List<DiscoveredApp>>(emptyList()) }
@@ -279,6 +282,27 @@ fun WidgetAppsPickerOverlay(
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,
                             )
+                        }
+                        if (onSetDefaultPackage != null) {
+                            val isDefault = app.packageName == defaultPkg
+                            Box(
+                                modifier = Modifier
+                                    .clip(RoundedCornerShape(999.dp))
+                                    .background(if (isDefault) style.accent else style.subTile)
+                                    .border(1.dp, if (isDefault) style.accent else style.borderSubtle, RoundedCornerShape(999.dp))
+                                    .clickable {
+                                        defaultPkg = app.packageName
+                                        onSetDefaultPackage(app.packageName)
+                                    }
+                                    .padding(horizontal = 10.dp, vertical = 5.dp),
+                            ) {
+                                Text(
+                                    text = if (isDefault) "По умолч." else "Сделать осн.",
+                                    color = if (isDefault) style.onAccent else style.textSecondary,
+                                    fontSize = 11.sp,
+                                    fontWeight = FontWeight.SemiBold,
+                                )
+                            }
                         }
                         Icon(
                             imageVector = if (checked) Icons.Rounded.CheckCircle else Icons.Rounded.RadioButtonUnchecked,

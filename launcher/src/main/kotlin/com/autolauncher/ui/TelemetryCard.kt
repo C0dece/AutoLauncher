@@ -5,6 +5,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
@@ -30,18 +31,21 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.autolauncher.core.theme.LocalAutoLauncherStyle
+import com.autolauncher.core.theme.autoLauncherGlass
 import com.autolauncher.telemetry.TelemetryData
 import com.autolauncher.telemetry.TelemetryStatus
 import java.util.Locale
 
+private val ObdTnum = TextStyle(fontFeatureSettings = "tnum")
+
 /**
- * Карточка телеметрии OBD2 (Nissan AutoLauncher C11, HR15DE 1.5L) в стиле Teyes CC4 Pro — Matte Graphite.
- * Все отображаемые значения берутся строго из реального TelemetryData.
+ * Адаптивный дашборд OBD2 (единое оформление темы, минимум текста, без пустых зон).
  */
 @Composable
 fun TelemetryCard(
@@ -53,8 +57,8 @@ fun TelemetryCard(
     val style = LocalAutoLauncherStyle.current
     val connected = obdSupported && data.status == TelemetryStatus.CONNECTED
     val statusColor = when {
-        !obdSupported -> style.textSecondary
-        connected -> style.success
+        !obdSupported -> style.textMuted
+        connected -> style.accent
         data.status == TelemetryStatus.INITIALIZING || data.status == TelemetryStatus.CONNECTING -> style.accent
         data.status == TelemetryStatus.WAITING_PERMISSION || data.status == TelemetryStatus.ERROR -> style.warning
         else -> style.textSecondary
@@ -66,161 +70,161 @@ fun TelemetryCard(
     val speedValue = data.speedKmh
     val speedFraction = ((speedValue ?: 0).coerceIn(0, 180)) / 180f
 
-    Column(
+    BoxWithConstraints(
         modifier = modifier
             .fillMaxSize()
-            .clip(RoundedCornerShape(style.cardRadius))
-            .background(style.glassSurface)
-            .border(1.dp, style.border, RoundedCornerShape(style.cardRadius))
-            .padding(14.dp),
-        verticalArrangement = Arrangement.spacedBy(10.dp),
+            .autoLauncherGlass(style, radius = style.cardRadius)
+            .padding(12.dp),
     ) {
-        // Шапка
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically,
+        val compact = maxHeight < 210.dp
+        val gaugeSizeSp = if (compact) 18 else 22
+        val mainGaugeSizeSp = if (compact) 24 else 32
+
+        Column(
+            modifier = Modifier.fillMaxSize(),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
+            // Компактная шапка без лишних подписей
             Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                Box(
-                    modifier = Modifier
-                        .size(8.dp)
-                        .clip(CircleShape)
-                        .background(statusColor),
-                )
-                Column {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(7.dp),
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .size(8.dp)
+                            .clip(CircleShape)
+                            .background(statusColor),
+                    )
                     Text(
-                        text = "OBD2 · Бортовая телеметрия",
+                        text = if (obdSupported) "OBD2 · ${data.status.label}" else "OBD2 · выкл",
                         color = style.textPrimary,
-                        fontSize = 14.sp,
+                        fontSize = 12.5.sp,
                         fontWeight = FontWeight.SemiBold,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
-                    Text(
-                        text = if (obdSupported) "${data.source}: ${data.status.label}" else "Выключено в настройках",
-                        color = statusColor,
-                        fontSize = 11.sp,
-                    )
+                }
+                if (obdSupported) {
+                    IconButton(
+                        onClick = onReconnect,
+                        modifier = Modifier
+                            .size(28.dp)
+                            .clip(CircleShape)
+                            .background(style.pillBg)
+                            .border(1.dp, style.borderSubtle, CircleShape),
+                    ) {
+                        Icon(
+                            Icons.Rounded.Refresh,
+                            contentDescription = "Переподключить",
+                            tint = style.accent,
+                            modifier = Modifier.size(16.dp),
+                        )
+                    }
                 }
             }
-            if (obdSupported) {
-                IconButton(
-                    onClick = onReconnect,
-                    modifier = Modifier
-                        .size(32.dp)
-                        .clip(CircleShape)
-                        .background(style.elevated)
-                        .border(1.dp, style.borderSubtle, CircleShape),
-                ) {
-                    Icon(
-                        Icons.Rounded.Refresh,
-                        contentDescription = "Переподключить",
-                        tint = style.accent,
-                        modifier = Modifier.size(18.dp),
-                    )
-                }
-            }
-        }
 
-        // Кластер в стиле CC4 Pro: 3 круглых датчика сверху + 4 широкие плитки метрик снизу (без обрезки текста)
-        Column(
-            modifier = Modifier
-                .weight(1f)
-                .fillMaxWidth(),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
-        ) {
+            // 3 круглых датчика занимают основное место — симметрично и без перекоса
             Row(
                 modifier = Modifier
-                    .weight(1.25f)
+                    .weight(if (compact) 1f else 1.25f)
                     .fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterHorizontally),
+                horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterHorizontally),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                CircularGaugeRing(
-                    label = "ОЖ ДВС",
-                    value = if (obdSupported && coolantValue != null) "${coolantValue}°" else "—",
-                    sub = when {
-                        !obdSupported || coolantValue == null -> "01 05"
-                        coolantValue >= 102 -> "Перегрев"
-                        coolantValue >= 75 -> "Норма"
-                        else -> "Прогрев"
-                    },
-                    fraction = if (obdSupported && coolantValue != null) coolantFraction else 0f,
-                    ringColor = when {
-                        (coolantValue ?: 0) >= 102 -> style.error
-                        (coolantValue ?: 0) >= 75 -> style.success
-                        else -> style.accent
-                    },
-                    strokeDp = 4.dp,
-                    valueSizeSp = 22,
-                    modifier = Modifier.fillMaxHeight(0.86f).aspectRatio(1f),
-                )
+                Box(modifier = Modifier.weight(0.92f).fillMaxHeight(), contentAlignment = Alignment.Center) {
+                    CircularGaugeRing(
+                        label = "ОЖ",
+                        value = if (obdSupported && coolantValue != null) "${coolantValue}°" else "—",
+                        sub = when {
+                            !obdSupported || coolantValue == null -> "°C"
+                            coolantValue >= 102 -> "Высок."
+                            coolantValue >= 75 -> "Норма"
+                            else -> "Прогрев"
+                        },
+                        fraction = if (obdSupported && coolantValue != null) coolantFraction else 0f,
+                        ringColor = when {
+                            (coolantValue ?: 0) >= 102 -> style.error
+                            (coolantValue ?: 0) >= 75 -> style.accent
+                            else -> style.accent
+                        },
+                        strokeDp = 4.dp,
+                        valueSizeSp = gaugeSizeSp,
+                        modifier = Modifier.aspectRatio(1f, matchHeightConstraintsFirst = true),
+                    )
+                }
 
-                CircularGaugeRing(
-                    label = "VSS",
-                    value = if (obdSupported && speedValue != null) speedValue.toString() else "—",
-                    sub = "км/ч",
-                    fraction = if (obdSupported && speedValue != null) speedFraction else 0f,
-                    ringColor = style.accent,
-                    strokeDp = 6.dp,
-                    valueSizeSp = 32,
-                    modifier = Modifier.fillMaxHeight().aspectRatio(1f),
-                )
+                Box(modifier = Modifier.weight(1.16f).fillMaxHeight(), contentAlignment = Alignment.Center) {
+                    CircularGaugeRing(
+                        label = "VSS",
+                        value = if (obdSupported && speedValue != null) speedValue.toString() else "—",
+                        sub = "км/ч",
+                        fraction = if (obdSupported && speedValue != null) speedFraction else 0f,
+                        ringColor = style.accent,
+                        strokeDp = 5.5.dp,
+                        valueSizeSp = mainGaugeSizeSp,
+                        modifier = Modifier.aspectRatio(1f, matchHeightConstraintsFirst = true),
+                    )
+                }
 
-                CircularGaugeRing(
-                    label = "ОБОРОТЫ",
-                    value = if (obdSupported && data.rpm != null) data.rpm.toString() else "—",
-                    sub = "об/мин",
-                    fraction = if (obdSupported && data.rpm != null) rpmFraction else 0f,
-                    ringColor = if (rpmValue >= 5800) style.error else style.accent,
-                    strokeDp = 4.dp,
-                    valueSizeSp = 22,
-                    modifier = Modifier.fillMaxHeight(0.86f).aspectRatio(1f),
-                )
+                Box(modifier = Modifier.weight(0.92f).fillMaxHeight(), contentAlignment = Alignment.Center) {
+                    CircularGaugeRing(
+                        label = "RPM",
+                        value = if (obdSupported && data.rpm != null) data.rpm.toString() else "—",
+                        sub = "об/м",
+                        fraction = if (obdSupported && data.rpm != null) rpmFraction else 0f,
+                        ringColor = if (rpmValue >= 5800) style.error else style.accent,
+                        strokeDp = 4.dp,
+                        valueSizeSp = gaugeSizeSp,
+                        modifier = Modifier.aspectRatio(1f, matchHeightConstraintsFirst = true),
+                    )
+                }
             }
 
-            val voltage = data.voltageV
-            val throttle = data.throttlePercent
-            Row(
-                modifier = Modifier
-                    .weight(0.9f)
-                    .fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                MetricBox(
-                    label = "РАСХОД",
-                    value = if (obdSupported && data.fuelRateLph != null) String.format(Locale.US, "%.2f", data.fuelRateLph) else "—",
-                    unit = "л/ч",
-                    valueColor = style.accent,
-                    modifier = Modifier.weight(1f).fillMaxHeight(),
-                )
-                MetricBox(
-                    label = "MAF",
-                    value = if (obdSupported && data.mafGps != null) String.format(Locale.US, "%.1f", data.mafGps) else "—",
-                    unit = "г/с",
-                    modifier = Modifier.weight(1f).fillMaxHeight(),
-                )
-                MetricBox(
-                    label = "БОРТСЕТЬ",
-                    value = if (obdSupported && voltage != null) String.format(Locale.US, "%.1f", voltage) else "—",
-                    unit = "В",
-                    barFraction = if (obdSupported && voltage != null) ((voltage - 10f) / 5f).coerceIn(0f, 1f) else 0f,
-                    barColor = if ((voltage ?: 12.6f) < 12.0f) style.warning else style.success,
-                    valueColor = if ((voltage ?: 12.6f) < 12.0f) style.warning else style.success,
-                    modifier = Modifier.weight(1f).fillMaxHeight(),
-                )
-                MetricBox(
-                    label = "ДРОССЕЛЬ",
-                    value = if (obdSupported && throttle != null) String.format(Locale.US, "%.1f", throttle) else "—",
-                    unit = "%",
-                    barFraction = if (obdSupported && throttle != null) (throttle / 100f).coerceIn(0f, 1f) else 0f,
-                    barColor = style.accent,
-                    modifier = Modifier.weight(1f).fillMaxHeight(),
-                )
+            if (!compact) {
+                val voltage = data.voltageV
+                val throttle = data.throttlePercent
+                Row(
+                    modifier = Modifier
+                        .weight(0.68f)
+                        .fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    MetricBox(
+                        label = "РАСХОД",
+                        value = if (obdSupported && data.fuelRateLph != null) String.format(Locale.US, "%.1f", data.fuelRateLph) else "—",
+                        unit = "л/ч",
+                        valueColor = style.accent,
+                        modifier = Modifier.weight(1f).fillMaxHeight(),
+                    )
+                    MetricBox(
+                        label = "MAF",
+                        value = if (obdSupported && data.mafGps != null) String.format(Locale.US, "%.1f", data.mafGps) else "—",
+                        unit = "г/с",
+                        modifier = Modifier.weight(1f).fillMaxHeight(),
+                    )
+                    MetricBox(
+                        label = "АКБ",
+                        value = if (obdSupported && voltage != null) String.format(Locale.US, "%.1f", voltage) else "—",
+                        unit = "В",
+                        barFraction = if (obdSupported && voltage != null) ((voltage - 10f) / 5f).coerceIn(0f, 1f) else 0f,
+                        barColor = if ((voltage ?: 12.6f) < 12.0f) style.warning else style.accent,
+                        valueColor = if ((voltage ?: 12.6f) < 12.0f) style.warning else style.accent,
+                        modifier = Modifier.weight(1f).fillMaxHeight(),
+                    )
+                    MetricBox(
+                        label = "ГАЗ",
+                        value = if (obdSupported && throttle != null) String.format(Locale.US, "%.0f", throttle) else "—",
+                        unit = "%",
+                        barFraction = if (obdSupported && throttle != null) (throttle / 100f).coerceIn(0f, 1f) else 0f,
+                        barColor = style.accent,
+                        modifier = Modifier.weight(1f).fillMaxHeight(),
+                    )
+                }
             }
         }
     }
@@ -241,8 +245,8 @@ private fun CircularGaugeRing(
     Box(
         modifier = modifier
             .clip(CircleShape)
-            .background(style.elevated)
-            .padding(6.dp),
+            .background(style.subTile)
+            .padding(5.dp),
         contentAlignment = Alignment.Center,
     ) {
         Canvas(modifier = Modifier.fillMaxSize()) {
@@ -271,9 +275,9 @@ private fun CircularGaugeRing(
             }
         }
         Column(
-            modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
+            modifier = Modifier.padding(horizontal = 8.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(2.dp),
+            verticalArrangement = Arrangement.spacedBy(1.dp),
         ) {
             Text(
                 text = label,
@@ -286,13 +290,14 @@ private fun CircularGaugeRing(
                 text = value,
                 color = style.textPrimary,
                 fontSize = valueSizeSp.sp,
-                fontWeight = FontWeight.Light,
+                fontWeight = FontWeight.SemiBold,
+                style = ObdTnum,
                 maxLines = 1,
             )
             Text(
                 text = sub,
-                color = ringColor.copy(alpha = 0.9f),
-                fontSize = 10.sp,
+                color = ringColor.copy(alpha = 0.92f),
+                fontSize = 9.5.sp,
                 fontWeight = FontWeight.Medium,
                 maxLines = 1,
             )
@@ -313,40 +318,38 @@ private fun MetricBox(
     val style = LocalAutoLauncherStyle.current
     Column(
         modifier = modifier
-            .clip(RoundedCornerShape(14.dp))
-            .background(style.elevated)
-            .border(1.dp, style.borderSubtle, RoundedCornerShape(14.dp))
-            .padding(horizontal = 12.dp, vertical = 8.dp),
+            .clip(RoundedCornerShape(12.dp))
+            .background(style.subTile)
+            .border(1.dp, style.borderSubtle, RoundedCornerShape(12.dp))
+            .padding(horizontal = 10.dp, vertical = 7.dp),
         verticalArrangement = Arrangement.SpaceBetween,
     ) {
         Text(
             text = label,
             color = style.textSecondary,
-            fontSize = 10.sp,
+            fontSize = 9.5.sp,
             fontWeight = FontWeight.Medium,
             maxLines = 1,
-            softWrap = false,
             overflow = TextOverflow.Ellipsis,
         )
         Row(
             verticalAlignment = Alignment.Bottom,
-            horizontalArrangement = Arrangement.spacedBy(3.dp),
+            horizontalArrangement = Arrangement.spacedBy(2.dp),
         ) {
             Text(
                 text = value,
                 color = valueColor ?: style.textPrimary,
-                fontSize = 20.sp,
+                fontSize = 19.sp,
                 fontWeight = FontWeight.SemiBold,
+                style = ObdTnum,
                 maxLines = 1,
-                softWrap = false,
             )
             if (unit.isNotEmpty()) {
                 Text(
                     text = unit,
                     color = style.textSecondary,
-                    fontSize = 11.sp,
+                    fontSize = 10.5.sp,
                     maxLines = 1,
-                    softWrap = false,
                     modifier = Modifier.padding(bottom = 2.dp),
                 )
             }
@@ -357,7 +360,7 @@ private fun MetricBox(
                     .fillMaxWidth()
                     .height(4.dp)
                     .clip(RoundedCornerShape(2.dp))
-                    .background(Color(0x1AFFFFFF)),
+                    .background(style.textPrimary.copy(alpha = 0.14f)),
             ) {
                 if (barFraction > 0f) {
                     Box(
@@ -369,13 +372,14 @@ private fun MetricBox(
                     )
                 }
             }
+        } else {
+            Box(modifier = Modifier.fillMaxWidth().height(4.dp))
         }
     }
 }
 
 /**
- * Единая стеклянная плитка метрики OBD2 в стиле Teyes CC4 Pro — Matte Graphite.
- * (Заменила старую светлую #EDF0F5 плитку в соответствии с обновлённым макетом Stitch.)
+ * Адаптивная плитка одной метрики OBD2 — подстраивается под ширину и высоту ячейки без пустых зон.
  */
 @Composable
 fun ObdMetricTileCard(
@@ -383,50 +387,90 @@ fun ObdMetricTileCard(
     value: String,
     unit: String,
     obdEnabled: Boolean,
+    fraction: Float? = null,
+    accentColor: Color? = null,
     modifier: Modifier = Modifier,
 ) {
     val style = LocalAutoLauncherStyle.current
-    Column(
+    val tone = accentColor ?: style.accent
+    val hasValue = obdEnabled && value != "—"
+
+    BoxWithConstraints(
         modifier = modifier
             .fillMaxSize()
-            .clip(RoundedCornerShape(style.cardRadius))
-            .background(style.glassSurface)
-            .border(1.dp, style.border, RoundedCornerShape(style.cardRadius))
-            .padding(14.dp),
-        verticalArrangement = Arrangement.SpaceBetween,
+            .autoLauncherGlass(style, radius = style.cardRadius)
+            .padding(horizontal = 12.dp, vertical = 10.dp),
     ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Text(
-                text = label,
-                color = style.textSecondary,
-                fontSize = 12.sp,
-                fontWeight = FontWeight.Medium,
-                maxLines = 1,
-            )
-            Box(
-                modifier = Modifier
-                    .size(7.dp)
-                    .clip(CircleShape)
-                    .background(if (obdEnabled && value != "—") style.success else style.textMuted),
-            )
+        val compact = maxHeight < 110.dp
+        val valueFont = when {
+            compact -> 24.sp
+            maxWidth > 220.dp -> 42.sp
+            else -> 34.sp
         }
-        Text(
-            text = if (obdEnabled) value else "OFF",
-            color = if (obdEnabled) style.textPrimary else style.textMuted,
-            fontSize = 36.sp,
-            fontWeight = FontWeight.Light,
-            maxLines = 1,
-        )
-        Text(
-            text = if (obdEnabled && unit.isNotEmpty()) unit else "OBD2",
-            color = style.textSecondary,
-            fontSize = 12.sp,
-            fontWeight = FontWeight.Medium,
-            maxLines = 1,
-        )
+        Column(
+            modifier = Modifier.fillMaxSize(),
+            verticalArrangement = Arrangement.SpaceBetween,
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    text = label,
+                    color = style.textSecondary,
+                    fontSize = if (compact) 11.sp else 12.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                Box(
+                    modifier = Modifier
+                        .size(7.dp)
+                        .clip(CircleShape)
+                        .background(if (hasValue) style.accent else style.textMuted),
+                )
+            }
+            Row(
+                verticalAlignment = Alignment.Bottom,
+                horizontalArrangement = Arrangement.spacedBy(5.dp),
+            ) {
+                Text(
+                    text = if (obdEnabled) value else "—",
+                    color = if (hasValue) style.textPrimary else style.textMuted,
+                    fontSize = valueFont,
+                    fontWeight = FontWeight.SemiBold,
+                    style = ObdTnum,
+                    maxLines = 1,
+                )
+                Text(
+                    text = if (obdEnabled) unit else "off",
+                    color = style.textSecondary,
+                    fontSize = if (compact) 11.sp else 13.sp,
+                    fontWeight = FontWeight.Medium,
+                    maxLines = 1,
+                    modifier = Modifier.padding(bottom = if (compact) 3.dp else 6.dp),
+                )
+            }
+            if (fraction != null) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(4.dp)
+                        .clip(RoundedCornerShape(999.dp))
+                        .background(style.textPrimary.copy(alpha = 0.14f)),
+                ) {
+                    if (obdEnabled && fraction > 0f) {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxHeight()
+                                .fillMaxWidth(fraction.coerceIn(0f, 1f))
+                                .clip(RoundedCornerShape(999.dp))
+                                .background(tone),
+                        )
+                    }
+                }
+            }
+        }
     }
 }

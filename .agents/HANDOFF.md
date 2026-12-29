@@ -78,6 +78,13 @@
 
 *Примечание:* верхний кластер датчиков на `Cc4TelemetryPage.kt`, слайдеры Яркость/Громкость, бортовой журнал (`ObdLogbookOverlay.kt`) и весь OBD2-бэкенд (`:telemetry`) не тронуты.
 
+- **Обновление 2026-12-28 (виджеты, единая тема, перенос между экранами, диагностика карт)**:
+  - **Карты в виджете (`MapHostCard.kt`, `LauncherScreen.kt`)**: найдена корневая причина открытия Google Maps на весь экран на `emulator-5554` — в Magisk DB был только `uid=2000|policy=2` (`run-as com.autolauncher su -c id` → `Permission denied`), поэтому `VirtualDisplayBridge.isAvailable` возвращал `false`, а при `enable_freeform_support=0` `MapHostController.launchInBounds` падал в fullscreen. Убран блокирующий вызов `VirtualDisplayBridge.isAvailable` с UI-потока в `LauncherScreen.kt`; в `MapHostCard.kt` добавлена перепроверка на `ON_RESUME`, понятный fallback («Для окна нужен Root или Shizuku») с кнопками «Открыть» и «Карта», а также запрет случайного fullscreen-запуска при тапе.
+  - **Каталог и дефолты (`LauncherSettings.kt`, `SettingsRepository.kt`)**: удалён `QUICK_ACTIONS` (Домой / Работа / OBD2), в т.ч. фильтруется из старых сохранённых размещений; `APP_GRID` (полка приложений) убран из `defaultPlacements()`, но оставлен в `WIDGET_CATALOG`; добавлены `WidgetType.FM_RADIO`, `WidgetType.APP_WIDGET`, `WidgetCategory.APPS`, `defaultMediaPackage` и полный каталог виджетов (основные + OBD2).
+  - **Единый стиль темы и адаптивность (`MediaWidgetCard.kt`, `Cc4HomePage.kt`, `TelemetryCard.kt`, `MapHostCard.kt`, `LauncherScreen.kt`)**: все виджеты переведены на `autoLauncherGlass` и `style.*` (убран хардкод цветов). В `MediaWidgetCard` убрано пустое место сверху, добавлен адаптивный горизонтальный/вертикальный макет, в нижней панели отображаются именно **активные плееры** (`media.activeSessions`) + кнопка выбора плеера по умолчанию. `FmRadioWidget` вынесен для переиспользования в сетке. В `TelemetryCard` выровнены круглые датчики (`ОЖ`, `VSS`, `RPM`) через `weight` + `aspectRatio(matchHeightConstraintsFirst = true)` и нижние плитки (`РАСХОД`, `MAF`, `АКБ`, `ГАЗ`) по одной линии; в `ObdMetricTileCard` добавлены шкалы прогресса.
+  - **Режим редактирования и пикер (`LauncherScreen.kt`, `WidgetPickerDialog.kt`, `WidgetAppsPickerOverlay.kt`)**: из нижней панели редактирования убраны «Сетка» и «Тема» (настраиваются только в настройках), добавлена навигация `← N / M →` и кнопки переноса каждого виджета на соседний экран (`←` / `→`). Окно «Виджеты и приложения» расширено (3 вкладки, крупные карточки 2-в-ряд, подвкладки **Виджеты** через `AppWidgetManager`/`AppWidgetHost` и **Ярлыки** `APP_SHORTCUT` в ячейку сетки). В `WidgetAppsPickerOverlay` добавлен выбор **«По умолчанию»** для карты и плеера.
+  - Сборка: `.\gradlew.bat :app:assembleFullDebug --no-daemon` → `BUILD SUCCESSFUL in 27s`, проверено на `emulator-5554` (главный экран, OBD2, режим редактирования, пикер виджетов).
+
 ## В процессе / Следующий шаг
 - Перенос решения на реальную **Teyes CC3** (`arm64-v8a`, FYT7862, Magisk v27.0):
   1. Включить Zygisk в Magisk v27.0 (либо поставить `Zygisk Next 1.5.3`).
@@ -229,3 +236,18 @@
 - Проверка нативного резерва: `adb shell "dumpsys window displays | grep -E 'mOverscan|mDisplayInfoOverscan|mNavigationBarPosition|mStable=|mDock='"`
 - Проверка дока: `adb shell "logcat -d | grep AlwaysOnDockService"`
 - Репозиторий НЕ является git-репозиторием.
+
+## Обновление 2026-12-29 (упрощённое обновление, root-установка, диагностика, релиз v0.1.1)
+- **GitHubUpdater (`updater/src/main/kotlin/com/autolauncher/updater/GitHubUpdater.kt`)**:
+  - Зашиты дефолты `C0dece/AutoLauncher`; чтение `/releases?per_page=15` (в т.ч. pre-release) с fallback на `/releases/latest`.
+  - Разрешена установка **любой** версии (`allowAnyVersion = true`: обновление, переустановка, откат).
+  - Добавлена тихая root-установка `su -c "pm install -r -d -t -g ..."` с fallback на `FileProvider` + `ACTION_VIEW` (`InstallResult`).
+- **Диагностика (`diagnostics/src/main/kotlin/com/autolauncher/diagnostics/GistLogUploader.kt`, `DiagnosticsScreen.kt`)**:
+  - `DiagnosticsCollector` расширен: при наличии root собирает `logcat -t 500`, `ro.fyt.*` / `ro.build.*`, `dumpsys window displays`, `dumpsys activity services`, `Magisk`/`Vector` модули и логи, оверлеи и пакеты Teyes/SYU.
+  - Добавлено сохранение полного отчёта в `Downloads/AutoLauncher_diag_*.txt` без токена Gist.
+  - Кнопка отправки в Gist показывается только при заданном токене.
+- **UI вкладки «Система» (`launcher/src/main/kotlin/com/autolauncher/ui/SettingsDialog.kt`)**:
+  - Убраны поля `Owner`/`Repo` и обязательный ввод Gist-токена (спрятан в раскрывающийся блок «Токен Gist (необязательно)»).
+  - Автоматическая проверка релизов при открытии вкладки и одна кнопка действия («Обновить до …» / «Переустановить …» / «Установить …»).
+- **Скрипт сбора данных с ПК**: [pull_cc3_diag.ps1](file:///d:/Dev/Projects/Tools/AutoLauncher/scripts/pull_cc3_diag.ps1) (USB или Wi-Fi IP → `diag/cc3_<timestamp>/`, папка добавлена в `.gitignore`).
+- **Релиз `v0.1.1` (`versionCode = 2`)**: собраны подписанные `app-full-release.apk` и `app-lite-release.apk` с `.sha256`, установлено и проверено на `emulator-5554`.

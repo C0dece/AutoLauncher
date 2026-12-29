@@ -26,8 +26,10 @@ import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -47,7 +49,11 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.autolauncher.core.theme.LocalAutoLauncherStyle
+import com.autolauncher.core.theme.autoLauncherGlass
 import com.autolauncher.core.util.AppDiscovery
 import com.autolauncher.core.util.DiscoveredApp
 import kotlinx.coroutines.Dispatchers
@@ -85,8 +91,17 @@ fun MapHostCard(
     val embeddedSupported = remember(context) { EmbeddedActivityHost.isSupported(context) }
     var hostChecked by remember { mutableStateOf(embeddedSupported) }
     var virtualDisplaySupported by remember { mutableStateOf(false) }
-    LaunchedEffect(embeddedSupported) {
-        if (!embeddedSupported) {
+    var resumeTick by remember { mutableIntStateOf(0) }
+    val lifecycleOwner = LocalLifecycleOwner.current
+    DisposableEffect(lifecycleOwner) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME) resumeTick++
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
+    LaunchedEffect(embeddedSupported, resumeTick) {
+        if (!embeddedSupported && !virtualDisplaySupported) {
             virtualDisplaySupported = withContext(Dispatchers.IO) {
                 VirtualDisplayBridge.isAvailable
             }
@@ -155,8 +170,8 @@ fun MapHostCard(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(48.dp)
-                .background(Color(0x0DFFFFFF))
+                .height(44.dp)
+                .background(style.subTile)
                 .padding(horizontal = 10.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween,
@@ -172,17 +187,17 @@ fun MapHostCard(
                     val isActive = app.packageName == activePackage
                     Box(
                         modifier = Modifier
-                            .size(34.dp)
+                            .size(32.dp)
                             .clip(CircleShape)
-                            .background(if (isActive) style.accent.copy(alpha = 0.24f) else Color(0x12FFFFFF))
+                            .background(if (isActive) style.accent.copy(alpha = 0.24f) else style.pillBg)
                             .border(
                                 width = 1.dp,
-                                color = if (isActive) style.accent.copy(alpha = 0.65f) else Color(0x16FFFFFF),
+                                color = if (isActive) style.accent.copy(alpha = 0.7f) else style.borderSubtle,
                                 shape = CircleShape,
                             )
                             .clickable {
                                 onSelectNavPackage?.invoke(app.packageName)
-                                if (!inWidgetHost) {
+                                if (!inWidgetHost && freeformEnabled) {
                                     onLaunchMap(app.packageName, slotBounds)
                                 }
                             },
@@ -194,7 +209,7 @@ fun MapHostCard(
                                 bitmap = icon.asImageBitmap(),
                                 contentDescription = app.label,
                                 modifier = Modifier
-                                    .size(22.dp)
+                                    .size(20.dp)
                                     .clip(CircleShape),
                             )
                         } else {
@@ -202,7 +217,7 @@ fun MapHostCard(
                                 imageVector = Icons.Rounded.Navigation,
                                 contentDescription = app.label,
                                 tint = if (isActive) style.accent else style.textSecondary,
-                                modifier = Modifier.size(18.dp),
+                                modifier = Modifier.size(16.dp),
                             )
                         }
                     }
@@ -212,17 +227,18 @@ fun MapHostCard(
                 Box(
                     modifier = Modifier
                         .padding(start = 8.dp)
-                        .size(34.dp)
+                        .size(32.dp)
                         .clip(CircleShape)
-                        .background(Color(0x18FFFFFF))
+                        .background(style.pillBg)
+                        .border(1.dp, style.borderSubtle, CircleShape)
                         .clickable(onClick = openFullscreen),
                     contentAlignment = Alignment.Center,
                 ) {
                     Icon(
                         imageVector = Icons.Rounded.OpenInFull,
                         contentDescription = "На весь экран",
-                        tint = Color(0xFFE2E8F0),
-                        modifier = Modifier.size(17.dp),
+                        tint = style.textPrimary,
+                        modifier = Modifier.size(16.dp),
                     )
                 }
             }
@@ -232,9 +248,7 @@ fun MapHostCard(
     Column(
         modifier = modifier
             .fillMaxSize()
-            .clip(RoundedCornerShape(style.cardRadius))
-            .background(style.glassSurface)
-            .border(1.dp, style.border, RoundedCornerShape(style.cardRadius)),
+            .autoLauncherGlass(style, radius = style.cardRadius),
     ) {
         if (showAppBar && barPosition == "top") {
             appSwitcherBar()
@@ -242,7 +256,7 @@ fun MapHostCard(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(1.dp)
-                    .background(Color(0x14FFFFFF)),
+                    .background(style.borderSubtle),
             )
         }
 
@@ -251,7 +265,7 @@ fun MapHostCard(
             modifier = Modifier
                 .weight(1f)
                 .fillMaxWidth()
-                .background(Color(0xFF0E1014))
+                .background(style.elevated.copy(alpha = 0.55f))
                 .clipToBounds()
                 .onGloballyPositioned { coords ->
                     val rootPos = coords.positionInRoot()
@@ -268,8 +282,8 @@ fun MapHostCard(
                         onSlotBoundsChanged?.invoke(next)
                     }
                 }
-                .clickable(enabled = activeApp != null && !inWidgetHost) {
-                    openFullscreen()
+                .clickable(enabled = activeApp != null && inWidgetHost == false && freeformEnabled) {
+                    onLaunchMap(activePackage, slotBounds)
                 },
             contentAlignment = Alignment.Center,
         ) {
@@ -288,6 +302,7 @@ fun MapHostCard(
                 Column(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(8.dp),
+                    modifier = Modifier.padding(16.dp),
                 ) {
                     val activeIcon = activeApp?.icon
                     if (activeIcon != null) {
@@ -295,7 +310,7 @@ fun MapHostCard(
                             bitmap = activeIcon.asImageBitmap(),
                             contentDescription = null,
                             modifier = Modifier
-                                .size(54.dp)
+                                .size(52.dp)
                                 .clip(RoundedCornerShape(14.dp)),
                         )
                     } else {
@@ -303,16 +318,58 @@ fun MapHostCard(
                             imageVector = Icons.Rounded.Navigation,
                             contentDescription = null,
                             tint = style.accent,
-                            modifier = Modifier.size(42.dp),
+                            modifier = Modifier.size(40.dp),
                         )
                     }
                     Text(
                         text = navLabel,
                         color = style.textPrimary,
-                        fontSize = 17.sp,
+                        fontSize = 16.sp,
                         fontWeight = FontWeight.SemiBold,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
                     )
-                    if (installedMaps.isEmpty() && onConfigureApps != null) {
+                    if (hostChecked && !inWidgetHost && !freeformEnabled && activePackage.isNotBlank() && !editMode) {
+                        Text(
+                            text = "Для окна нужен Root или Shizuku",
+                            color = style.textSecondary,
+                            fontSize = 11.5.sp,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                        Row(
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Row(
+                                modifier = Modifier
+                                    .clip(RoundedCornerShape(999.dp))
+                                    .background(style.accent)
+                                    .clickable(onClick = openFullscreen)
+                                    .padding(horizontal = 14.dp, vertical = 7.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                            ) {
+                                Icon(Icons.Rounded.OpenInFull, contentDescription = null, tint = style.onAccent, modifier = Modifier.size(14.dp))
+                                Text("Открыть", color = style.onAccent, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                            }
+                            if (onConfigureApps != null) {
+                                Row(
+                                    modifier = Modifier
+                                        .clip(RoundedCornerShape(999.dp))
+                                        .background(style.pillBg)
+                                        .border(1.dp, style.borderSubtle, RoundedCornerShape(999.dp))
+                                        .clickable(onClick = onConfigureApps)
+                                        .padding(horizontal = 12.dp, vertical = 7.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(5.dp),
+                                ) {
+                                    Icon(Icons.Rounded.Tune, contentDescription = null, tint = style.textPrimary, modifier = Modifier.size(14.dp))
+                                    Text("Карта", color = style.textPrimary, fontSize = 12.sp, fontWeight = FontWeight.Medium)
+                                }
+                            }
+                        }
+                    } else if (installedMaps.isEmpty() && onConfigureApps != null) {
                         Row(
                             modifier = Modifier
                                 .clip(RoundedCornerShape(999.dp))
@@ -329,23 +386,23 @@ fun MapHostCard(
                 }
             }
 
-            // Когда панель скрыта (выбрано 1 приложение) — показываем только аккуратную кнопку «На весь экран»
-            if (!showAppBar && activePackage.isNotBlank() && !editMode) {
+            // Когда панель скрыта (выбрано 1 приложение) — показываем аккуратную кнопку «На весь экран»
+            if (!showAppBar && activePackage.isNotBlank() && !editMode && inWidgetHost) {
                 Box(
                     modifier = Modifier
                         .align(Alignment.TopEnd)
                         .padding(10.dp)
                         .size(34.dp)
                         .clip(CircleShape)
-                        .background(Color(0xAA0F1115))
-                        .border(1.dp, Color(0x28FFFFFF), CircleShape)
+                        .background(style.surface.copy(alpha = 0.78f))
+                        .border(1.dp, style.border, CircleShape)
                         .clickable(onClick = openFullscreen),
                     contentAlignment = Alignment.Center,
                 ) {
                     Icon(
                         imageVector = Icons.Rounded.OpenInFull,
                         contentDescription = "На весь экран",
-                        tint = Color.White,
+                        tint = style.textPrimary,
                         modifier = Modifier.size(17.dp),
                     )
                 }
@@ -357,7 +414,7 @@ fun MapHostCard(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(1.dp)
-                    .background(Color(0x14FFFFFF)),
+                    .background(style.borderSubtle),
             )
             appSwitcherBar()
         }

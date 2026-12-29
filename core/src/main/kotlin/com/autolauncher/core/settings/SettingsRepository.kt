@@ -63,6 +63,7 @@ class SettingsRepository(private val context: Context) {
         val SHADE_TILES_ENABLED = stringSetPreferencesKey("shade_tiles_enabled")
         val SHADE_TILES_ORDER = stringPreferencesKey("shade_tiles_order")
         val DEFAULT_NAV_PACKAGE = stringPreferencesKey("default_nav_package")
+        val DEFAULT_MEDIA_PACKAGE = stringPreferencesKey("default_media_package")
         val OBD_ENABLED = booleanPreferencesKey("obd_enabled")
         val OBD_EMULATION_ENABLED = booleanPreferencesKey("obd_emulation_enabled")
         val DEV_SIMULATE_PHONE_BATTERY = booleanPreferencesKey("dev_simulate_phone_battery")
@@ -121,6 +122,7 @@ class SettingsRepository(private val context: Context) {
             prefs[Keys.SHADE_TILES_ENABLED] = updated.shadeTilesEnabled.map { it.name }.toSet()
             prefs[Keys.SHADE_TILES_ORDER] = json.encodeToString(updated.shadeTilesOrder.map { it.name })
             prefs[Keys.DEFAULT_NAV_PACKAGE] = updated.defaultNavPackage
+            prefs[Keys.DEFAULT_MEDIA_PACKAGE] = updated.defaultMediaPackage
             prefs[Keys.OBD_ENABLED] = updated.obdEnabled
             prefs[Keys.OBD_EMULATION_ENABLED] = updated.obdEmulationEnabled
             prefs[Keys.DEV_SIMULATE_PHONE_BATTERY] = updated.devSimulatePhoneBattery
@@ -194,7 +196,8 @@ class SettingsRepository(private val context: Context) {
             ?: default.shadeTilesOrder
         val placements = prefs[Keys.WIDGET_PLACEMENTS]?.let { raw ->
             runCatching { json.decodeFromString<List<WidgetPlacement>>(raw) }.getOrNull()
-        } ?: default.widgetPlacements
+        }?.filterNot { it.type == com.autolauncher.core.model.WidgetType.QUICK_ACTIONS }
+            ?: default.widgetPlacements
 
         return LauncherSettings(
             themeTone = tone,
@@ -227,6 +230,7 @@ class SettingsRepository(private val context: Context) {
             shadeTilesEnabled = shadeTilesEnabled,
             shadeTilesOrder = shadeTilesOrder,
             defaultNavPackage = prefs[Keys.DEFAULT_NAV_PACKAGE] ?: default.defaultNavPackage,
+            defaultMediaPackage = prefs[Keys.DEFAULT_MEDIA_PACKAGE] ?: default.defaultMediaPackage,
             obdEnabled = prefs[Keys.OBD_ENABLED] ?: default.obdEnabled,
             obdEmulationEnabled = prefs[Keys.OBD_EMULATION_ENABLED] ?: default.obdEmulationEnabled,
             devSimulatePhoneBattery = prefs[Keys.DEV_SIMULATE_PHONE_BATTERY] ?: default.devSimulatePhoneBattery,

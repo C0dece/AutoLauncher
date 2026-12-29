@@ -37,6 +37,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.automirrored.rounded.ArrowForward
 import androidx.compose.material.icons.automirrored.rounded.VolumeUp
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Apps
@@ -236,13 +237,25 @@ fun LauncherScreen(
     val pagerState = rememberPagerState(pageCount = { pageCount })
 
     val embeddedHostSupported = remember(context) {
-        EmbeddedActivityHost.isSupported(context) || VirtualDisplayBridge.isAvailable
+        EmbeddedActivityHost.isSupported(context)
+    }
+    var appWidgetHostReady by remember { mutableStateOf(false) }
+    val appWidgetHost = remember(context) {
+        android.appwidget.AppWidgetHost(context.applicationContext, 1042)
+    }
+    val appWidgetManager = remember(context) {
+        android.appwidget.AppWidgetManager.getInstance(context.applicationContext)
+    }
+    DisposableEffect(appWidgetHost) {
+        runCatching { appWidgetHost.startListening() }
+        appWidgetHostReady = true
+        onDispose { runCatching { appWidgetHost.stopListening() } }
     }
 
     // Когда используется Freeform (без ActivityView) и открыт оверлей/конструктор/другая страница —
     // скрываем Freeform-окно карты. Для нативного ActivityView ничего скрывать не нужно:
     // окно само живёт внутри виджета и плавно уезжает вместе со страницей.
-    val isMapObscured = !embeddedHostSupported && (
+    val isMapObscured = freeformEnabled && !embeddedHostSupported && (
         showSettings ||
             showAppDrawer ||
             showWidgetPicker ||
@@ -647,14 +660,18 @@ fun LauncherScreen(
                         widgets = pageWidgets,
                         allPlacements = settings.widgetPlacements,
                         page = page,
+                        pageCount = pageCount,
                         editMode = editLayoutMode,
                         telemetry = telemetry,
                         media = media,
                         themeTone = settings.themeTone,
                         obdEnabled = settings.obdEnabled,
                         defaultNavPackage = settings.defaultNavPackage,
+                        defaultMediaPackage = settings.defaultMediaPackage,
                         freeformEnabled = freeformEnabled,
                         obdSupported = obdSupported,
+                        appWidgetHost = if (appWidgetHostReady) appWidgetHost else null,
+                        appWidgetManager = appWidgetManager,
                         onSlotBoundsChanged = onMapSlotBoundsChanged,
                         onLaunchMap = onLaunchMap,
                         onSelectNavPackage = { widgetId, pkg ->
@@ -714,7 +731,34 @@ fun LauncherScreen(
                                 }
                             }
                         },
+                        onMoveWidgetToPage = { id, delta ->
+                            val targetPage = (page + delta).coerceIn(0, pageCount - 1)
+                            if (targetPage != page) {
+                                onUpdateSettings { s ->
+                                    val target = s.widgetPlacements.firstOrNull { it.id == id } ?: return@onUpdateSettings s
+                                    val spot = GridLayoutMath.findFreeSpot(
+                                        placements = s.widgetPlacements.filterNot { it.id == id },
+                                        preferredPage = targetPage,
+                                        cols = s.gridPreset.cols,
+                                        rows = s.gridPreset.rows,
+                                        colSpan = target.colSpan.coerceAtMost(s.gridPreset.cols),
+                                        rowSpan = target.rowSpan.coerceAtMost(s.gridPreset.rows),
+                                    )
+                                    s.copy(
+                                        widgetPlacements = s.widgetPlacements.map { w ->
+                                            if (w.id != id) w else w.copy(page = spot.first, col = spot.second, row = spot.third)
+                                        },
+                                        pageCount = maxOf(s.pageCount, spot.first + 1).coerceIn(1, 8),
+                                    )
+                                }
+                                pagerScope.launch { pagerState.animateScrollToPage(targetPage) }
+                            }
+                        },
                         onDeleteWidget = { id ->
+                            val deleted = settings.widgetPlacements.firstOrNull { it.id == id }
+                            if (deleted?.appWidgetId != null) {
+                                runCatching { appWidgetHost.deleteAppWidgetId(deleted.appWidgetId!!) }
+                            }
                             onUpdateSettings { s ->
                                 s.copy(widgetPlacements = s.widgetPlacements.filterNot { it.id == id })
                             }
@@ -726,7 +770,7 @@ fun LauncherScreen(
                 }
 
                 if (editLayoutMode) {
-                    // Нижняя панель конструктора — управление виджетами, сеткой и экранами
+                    // Нижняя панель конструктора: только виджеты и управление/навигация экранами (тема и сетка — в настройках)
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -745,8 +789,58 @@ fun LauncherScreen(
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(6.dp),
                         ) {
-                            Icon(Icons.Rounded.Add, contentDescription = null, tint = Color(0xFF05070B), modifier = Modifier.size(18.dp))
-                            Text("Виджет", color = Color(0xFF05070B), fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                            Icon(Icons.Rounded.Add, contentDescription = null, tint = style.onAccent, modifier = Modifier.size(18.dp))
+                            Text("Виджет", color = style.onAccent, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                        }
+                        if (pageCount > 1) {
+                            Row(
+                                modifier = Modifier
+                                    .height(42.dp)
+                                    .clip(RoundedCornerShape(999.dp))
+                                    .background(style.pillBg)
+                                    .border(1.dp, style.borderSubtle, RoundedCornerShape(999.dp))
+                                    .padding(horizontal = 4.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(2.dp),
+                            ) {
+                                IconButton(
+                                    onClick = {
+                                        val prev = (pagerState.currentPage - 1).coerceAtLeast(0)
+                                        pagerScope.launch { pagerState.animateScrollToPage(prev) }
+                                    },
+                                    enabled = pagerState.currentPage > 0,
+                                    modifier = Modifier.size(34.dp),
+                                ) {
+                                    Icon(
+                                        Icons.AutoMirrored.Rounded.ArrowBack,
+                                        contentDescription = "Предыдущий экран",
+                                        tint = if (pagerState.currentPage > 0) style.textPrimary else style.textMuted,
+                                        modifier = Modifier.size(18.dp),
+                                    )
+                                }
+                                Text(
+                                    text = "${pagerState.currentPage + 1} / $pageCount",
+                                    color = style.textPrimary,
+                                    fontSize = 12.5.sp,
+                                    fontWeight = FontWeight.SemiBold,
+                                    modifier = Modifier.padding(horizontal = 4.dp),
+                                )
+                                IconButton(
+                                    onClick = {
+                                        val next = (pagerState.currentPage + 1).coerceAtMost(pageCount - 1)
+                                        pagerScope.launch { pagerState.animateScrollToPage(next) }
+                                    },
+                                    enabled = pagerState.currentPage < pageCount - 1,
+                                    modifier = Modifier.size(34.dp),
+                                ) {
+                                    Icon(
+                                        Icons.AutoMirrored.Rounded.ArrowForward,
+                                        contentDescription = "Следующий экран",
+                                        tint = if (pagerState.currentPage < pageCount - 1) style.textPrimary else style.textMuted,
+                                        modifier = Modifier.size(18.dp),
+                                    )
+                                }
+                            }
                         }
                         if (pageCount < 8) {
                             Row(
@@ -804,24 +898,6 @@ fun LauncherScreen(
                             modifier = Modifier
                                 .height(42.dp)
                                 .clip(RoundedCornerShape(999.dp))
-                                .background(Color(0x28FFFFFF))
-                                .border(1.dp, Color(0x30FFFFFF), RoundedCornerShape(999.dp))
-                                .clickable {
-                                    val presets = GridPreset.entries
-                                    val nextIdx = (presets.indexOf(settings.gridPreset) + 1) % presets.size
-                                    onUpdateSettings { it.copy(gridPreset = presets[nextIdx]) }
-                                }
-                                .padding(horizontal = 14.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(6.dp),
-                        ) {
-                            Icon(Icons.Rounded.GridView, contentDescription = null, tint = Color.White, modifier = Modifier.size(17.dp))
-                            Text("Сетка: ${settings.gridPreset.label}", color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Medium)
-                        }
-                        Row(
-                            modifier = Modifier
-                                .height(42.dp)
-                                .clip(RoundedCornerShape(999.dp))
                                 .background(style.pillBg)
                                 .border(1.dp, style.borderSubtle, RoundedCornerShape(999.dp))
                                 .clickable {
@@ -841,28 +917,14 @@ fun LauncherScreen(
                             modifier = Modifier
                                 .height(42.dp)
                                 .clip(RoundedCornerShape(999.dp))
-                                .background(style.pillBg)
-                                .border(1.dp, style.borderSubtle, RoundedCornerShape(999.dp))
-                                .clickable { showSettings = true }
-                                .padding(horizontal = 14.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(6.dp),
-                        ) {
-                            Icon(Icons.Rounded.Image, contentDescription = null, tint = style.textPrimary, modifier = Modifier.size(17.dp))
-                            Text("Тема", color = style.textPrimary, fontSize = 13.sp, fontWeight = FontWeight.Medium)
-                        }
-                        Row(
-                            modifier = Modifier
-                                .height(42.dp)
-                                .clip(RoundedCornerShape(999.dp))
                                 .background(style.accent)
                                 .clickable { editLayoutMode = false }
                                 .padding(horizontal = 18.dp),
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(6.dp),
                         ) {
-                            Icon(Icons.Rounded.Check, contentDescription = null, tint = Color(0xFF05070B), modifier = Modifier.size(18.dp))
-                            Text("Готово", color = Color(0xFF05070B), fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                            Icon(Icons.Rounded.Check, contentDescription = null, tint = style.onAccent, modifier = Modifier.size(18.dp))
+                            Text("Готово", color = style.onAccent, fontSize = 13.sp, fontWeight = FontWeight.Bold)
                         }
                     }
                 } else {
@@ -1119,6 +1181,54 @@ fun LauncherScreen(
             ) { granted ->
                 if (granted) contactPicker.launch(null)
             }
+            var pendingWidgetBindId by remember { mutableStateOf<Int?>(null) }
+            var pendingWidgetBindInfo by remember { mutableStateOf<android.appwidget.AppWidgetProviderInfo?>(null) }
+            val addBoundAppWidget: (Int, android.appwidget.AppWidgetProviderInfo) -> Unit = { wid, info ->
+                val densityDpi = context.resources.displayMetrics.density
+                val estCol = (info.minWidth / (100f * densityDpi)).roundToInt().coerceIn(2, settings.gridPreset.cols)
+                val estRow = (info.minHeight / (100f * densityDpi)).roundToInt().coerceIn(2, settings.gridPreset.rows)
+                val id = "w_sys_${wid}"
+                onUpdateSettings { s ->
+                    val spot = GridLayoutMath.findFreeSpot(
+                        placements = s.widgetPlacements,
+                        preferredPage = pagerState.currentPage,
+                        cols = s.gridPreset.cols,
+                        rows = s.gridPreset.rows,
+                        colSpan = estCol.coerceAtMost(s.gridPreset.cols),
+                        rowSpan = estRow.coerceAtMost(s.gridPreset.rows),
+                    )
+                    s.copy(
+                        widgetPlacements = s.widgetPlacements + WidgetPlacement(
+                            id = id,
+                            type = WidgetType.APP_WIDGET,
+                            page = spot.first,
+                            col = spot.second,
+                            row = spot.third,
+                            colSpan = estCol.coerceAtMost(s.gridPreset.cols),
+                            rowSpan = estRow.coerceAtMost(s.gridPreset.rows),
+                            appPackage = info.provider.packageName,
+                            appLabel = info.loadLabel(context.packageManager).orEmpty(),
+                            appWidgetId = wid,
+                        ),
+                        pageCount = maxOf(s.pageCount, spot.first + 1).coerceIn(1, 8),
+                        customGridEnabled = true,
+                    )
+                }
+                showWidgetPicker = false
+            }
+            val bindWidgetLauncher = androidx.activity.compose.rememberLauncherForActivityResult(
+                contract = androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult(),
+            ) { result ->
+                val wid = pendingWidgetBindId
+                val info = pendingWidgetBindInfo
+                pendingWidgetBindId = null
+                pendingWidgetBindInfo = null
+                if (result.resultCode == android.app.Activity.RESULT_OK && wid != null && info != null) {
+                    addBoundAppWidget(wid, info)
+                } else if (wid != null) {
+                    runCatching { appWidgetHost.deleteAppWidgetId(wid) }
+                }
+            }
             SystemModalOverlay(
                 settings = settings,
                 onDismiss = { showWidgetPicker = false },
@@ -1161,10 +1271,62 @@ fun LauncherScreen(
                                     colSpan = spanW,
                                     rowSpan = spanH,
                                     appLabel = item.title,
-                                )
+                                ),
+                                pageCount = maxOf(s.pageCount, spot.first + 1).coerceIn(1, 8),
+                                customGridEnabled = true,
                             )
                         }
                         showWidgetPicker = false
+                    },
+                    onAddAppShortcut = { app ->
+                        val id = "w_app_${app.packageName.hashCode()}_${System.currentTimeMillis() % 1000}"
+                        onUpdateSettings { s ->
+                            val spot = GridLayoutMath.findFreeSpot(
+                                placements = s.widgetPlacements,
+                                preferredPage = pagerState.currentPage,
+                                cols = s.gridPreset.cols,
+                                rows = s.gridPreset.rows,
+                                colSpan = 2.coerceAtMost(s.gridPreset.cols),
+                                rowSpan = 2.coerceAtMost(s.gridPreset.rows),
+                            )
+                            s.copy(
+                                widgetPlacements = s.widgetPlacements + WidgetPlacement(
+                                    id = id,
+                                    type = WidgetType.APP_SHORTCUT,
+                                    page = spot.first,
+                                    col = spot.second,
+                                    row = spot.third,
+                                    colSpan = 2.coerceAtMost(s.gridPreset.cols),
+                                    rowSpan = 2.coerceAtMost(s.gridPreset.rows),
+                                    appPackage = app.packageName,
+                                    appLabel = app.label,
+                                ),
+                                pageCount = maxOf(s.pageCount, spot.first + 1).coerceIn(1, 8),
+                                customGridEnabled = true,
+                            )
+                        }
+                        showWidgetPicker = false
+                    },
+                    onAddAppWidget = { info ->
+                        val wid = appWidgetHost.allocateAppWidgetId()
+                        val bound = runCatching {
+                            appWidgetManager.bindAppWidgetIdIfAllowed(wid, info.provider)
+                        }.getOrDefault(false)
+                        if (bound) {
+                            addBoundAppWidget(wid, info)
+                        } else {
+                            pendingWidgetBindId = wid
+                            pendingWidgetBindInfo = info
+                            val intent = Intent(android.appwidget.AppWidgetManager.ACTION_APPWIDGET_BIND).apply {
+                                putExtra(android.appwidget.AppWidgetManager.EXTRA_APPWIDGET_ID, wid)
+                                putExtra(android.appwidget.AppWidgetManager.EXTRA_APPWIDGET_PROVIDER, info.provider)
+                            }
+                            runCatching { bindWidgetLauncher.launch(intent) }.onFailure {
+                                pendingWidgetBindId = null
+                                pendingWidgetBindInfo = null
+                                runCatching { appWidgetHost.deleteAppWidgetId(wid) }
+                            }
+                        }
                     },
                     onEnableObd = {
                         onUpdateSettings { it.copy(obdEnabled = true) }
@@ -1210,6 +1372,11 @@ fun LauncherScreen(
                 WidgetAppsPickerOverlay(
                     widgetType = configuringWidget.type,
                     initialSelected = configuringWidget.pinnedPackages,
+                    initialDefaultPackage = if (configuringWidget.type == WidgetType.MEDIA) {
+                        settings.defaultMediaPackage
+                    } else {
+                        configuringWidget.activePackage.orEmpty().ifBlank { settings.defaultNavPackage }
+                    },
                     initialBarPosition = configuringWidget.barPosition,
                     onBarPositionChanged = { nextPos ->
                         onUpdateSettings { s ->
@@ -1218,6 +1385,20 @@ fun LauncherScreen(
                                     if (w.id == configuringWidget.id) w.copy(barPosition = nextPos) else w
                                 },
                             )
+                        }
+                    },
+                    onSetDefaultPackage = { pkg ->
+                        onUpdateSettings { s ->
+                            if (configuringWidget.type == WidgetType.MEDIA) {
+                                s.copy(defaultMediaPackage = pkg)
+                            } else {
+                                s.copy(
+                                    defaultNavPackage = pkg,
+                                    widgetPlacements = s.widgetPlacements.map { w ->
+                                        if (w.id == configuringWidget.id) w.copy(activePackage = pkg) else w
+                                    },
+                                )
+                            }
                         }
                     },
                     onSave = { selectedPackages ->
@@ -1651,14 +1832,18 @@ private fun WidgetGridPage(
     widgets: List<WidgetPlacement>,
     allPlacements: List<WidgetPlacement>,
     page: Int,
+    pageCount: Int,
     editMode: Boolean,
     telemetry: TelemetryData,
     media: MediaState,
     themeTone: ThemeTone,
     obdEnabled: Boolean,
     defaultNavPackage: String,
+    defaultMediaPackage: String,
     freeformEnabled: Boolean,
     obdSupported: Boolean,
+    appWidgetHost: android.appwidget.AppWidgetHost?,
+    appWidgetManager: android.appwidget.AppWidgetManager,
     onSlotBoundsChanged: (Rect?) -> Unit,
     onLaunchMap: (String, Rect?) -> Unit,
     onSelectNavPackage: (widgetId: String, pkg: String) -> Unit,
@@ -1675,6 +1860,7 @@ private fun WidgetGridPage(
     onOpenObdPage: () -> Unit,
     onLaunchPackage: (String) -> Unit,
     onUpdatePlacement: (id: String, col: Int, row: Int, colSpan: Int, rowSpan: Int) -> Unit,
+    onMoveWidgetToPage: (id: String, delta: Int) -> Unit,
     onDeleteWidget: (id: String) -> Unit,
     onEmptyCellClick: () -> Unit = {},
     onEnterEditMode: () -> Unit = {},
@@ -1869,8 +2055,15 @@ private fun WidgetGridPage(
                         onNext = onMediaNext,
                         onSeek = onMediaSeek,
                         onSelectSession = onSelectMediaSession,
+                        defaultMediaPackage = defaultMediaPackage,
                         pinnedPackages = w.pinnedPackages,
                         onConfigureApps = { onConfigureWidgetApps(w.id) },
+                    )
+
+                    WidgetType.FM_RADIO -> FmRadioWidget(
+                        onLaunchPackage = onLaunchPackage,
+                        radius = style.cardRadius,
+                        modifier = Modifier.fillMaxSize(),
                     )
 
                     WidgetType.TELEMETRY -> TelemetryCard(
@@ -1879,30 +2072,53 @@ private fun WidgetGridPage(
                         onReconnect = onReconnectObd,
                     )
 
-                    WidgetType.OBD_RPM -> ObdMetricTileCard("RPM", telemetry.rpm?.toString() ?: "—", "об/мин", obdEnabled)
-                    WidgetType.OBD_COOLANT -> ObdMetricTileCard("ОЖ", telemetry.coolantTempC?.toString() ?: "—", "°C", obdEnabled)
-                    WidgetType.OBD_VOLTAGE -> ObdMetricTileCard(
-                        "АКБ",
-                        telemetry.voltageV?.let { String.format(Locale.US, "%.1f", it) } ?: "—",
-                        "V",
-                        obdEnabled,
+                    WidgetType.OBD_RPM -> ObdMetricTileCard(
+                        label = "RPM",
+                        value = telemetry.rpm?.toString() ?: "—",
+                        unit = "об/мин",
+                        obdEnabled = obdEnabled,
+                        fraction = telemetry.rpm?.let { (it / 7000f).coerceIn(0f, 1f) } ?: 0f,
+                        accentColor = if ((telemetry.rpm ?: 0) >= 5800) style.error else style.accent,
                     )
-                    WidgetType.OBD_SPEED -> ObdMetricTileCard("СКОРОСТЬ", telemetry.speedKmh?.toString() ?: "—", "км/ч", obdEnabled)
+                    WidgetType.OBD_COOLANT -> ObdMetricTileCard(
+                        label = "ОЖ",
+                        value = telemetry.coolantTempC?.toString() ?: "—",
+                        unit = "°C",
+                        obdEnabled = obdEnabled,
+                        fraction = telemetry.coolantTempC?.let { (it / 120f).coerceIn(0f, 1f) } ?: 0f,
+                        accentColor = if ((telemetry.coolantTempC ?: 0) >= 102) style.error else style.accent,
+                    )
+                    WidgetType.OBD_VOLTAGE -> ObdMetricTileCard(
+                        label = "АКБ",
+                        value = telemetry.voltageV?.let { String.format(Locale.US, "%.1f", it) } ?: "—",
+                        unit = "В",
+                        obdEnabled = obdEnabled,
+                        fraction = telemetry.voltageV?.let { ((it - 10f) / 5f).coerceIn(0f, 1f) } ?: 0f,
+                        accentColor = if ((telemetry.voltageV ?: 12.6f) < 12.0f) style.warning else style.accent,
+                    )
+                    WidgetType.OBD_SPEED -> ObdMetricTileCard(
+                        label = "СКОРОСТЬ",
+                        value = telemetry.speedKmh?.toString() ?: "—",
+                        unit = "км/ч",
+                        obdEnabled = obdEnabled,
+                        fraction = telemetry.speedKmh?.let { (it / 180f).coerceIn(0f, 1f) } ?: 0f,
+                        accentColor = style.accent,
+                    )
                     WidgetType.OBD_FUEL -> ObdMetricTileCard(
-                        "РАСХОД",
-                        telemetry.fuelRateLph?.let { String.format(Locale.US, "%.1f", it) } ?: "—",
-                        "л/ч",
-                        obdEnabled,
+                        label = "РАСХОД",
+                        value = telemetry.fuelRateLph?.let { String.format(Locale.US, "%.1f", it) } ?: "—",
+                        unit = "л/ч",
+                        obdEnabled = obdEnabled,
+                        fraction = telemetry.fuelRateLph?.let { (it / 15f).coerceIn(0f, 1f) } ?: 0f,
+                        accentColor = style.accent,
                     )
 
-                    WidgetType.QUICK_ACTIONS -> QuickActionsCard(
-                        onHomeClick = {
-                            if (defaultNavPackage.isNotBlank()) onLaunchPackage(defaultNavPackage)
-                        },
-                        onWorkClick = {
-                            if (defaultNavPackage.isNotBlank()) onLaunchPackage(defaultNavPackage)
-                        },
-                        onObdClick = onOpenObdPage,
+                    WidgetType.QUICK_ACTIONS -> Box(modifier = Modifier.fillMaxSize())
+
+                    WidgetType.APP_WIDGET -> AndroidAppWidgetCard(
+                        appWidgetId = w.appWidgetId,
+                        appWidgetHost = appWidgetHost,
+                        appWidgetManager = appWidgetManager,
                     )
 
                     WidgetType.CLOCK -> ClockCard()
@@ -1930,6 +2146,7 @@ private fun WidgetGridPage(
                     val widgetTitle = when (w.type) {
                         WidgetType.MAP_HOST -> "Карта"
                         WidgetType.MEDIA -> "Медиа"
+                        WidgetType.FM_RADIO -> "FM-радио"
                         WidgetType.TELEMETRY -> "OBD2"
                         WidgetType.OBD_RPM -> "RPM"
                         WidgetType.OBD_COOLANT -> "ОЖ"
@@ -1941,6 +2158,7 @@ private fun WidgetGridPage(
                         WidgetType.WEATHER -> "Погода"
                         WidgetType.APP_GRID -> "Ярлыки 3×2"
                         WidgetType.APP_SHORTCUT -> w.appLabel ?: "Ярлык"
+                        WidgetType.APP_WIDGET -> w.appLabel ?: "Виджет"
                         WidgetType.CONTACT_SHORTCUT -> w.appLabel ?: "Контакт"
                         WidgetType.BRIGHTNESS -> "Яркость"
                         WidgetType.VOLUME -> "Громкость"
@@ -2009,27 +2227,63 @@ private fun WidgetGridPage(
                                 .size(20.dp),
                         )
 
-                        // Справа сверху: круглые кнопки swap_horiz (синяя) и close (красная) как в edit.html
+                        // Справа сверху: перенос на соседний экран + настройка + удаление
                         Row(
                             modifier = Modifier
                                 .align(Alignment.TopEnd)
                                 .padding(top = 6.dp, end = 6.dp),
                             horizontalArrangement = Arrangement.spacedBy(5.dp),
                         ) {
+                            if (page > 0) {
+                                Box(
+                                    modifier = Modifier
+                                        .size(28.dp)
+                                        .clip(CircleShape)
+                                        .background(style.pillBg)
+                                        .border(1.5.dp, style.border, CircleShape)
+                                        .clickable { onMoveWidgetToPage(w.id, -1) },
+                                    contentAlignment = Alignment.Center,
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
+                                        contentDescription = "На предыдущий экран",
+                                        tint = style.textPrimary,
+                                        modifier = Modifier.size(15.dp),
+                                    )
+                                }
+                            }
+                            if (page < pageCount - 1) {
+                                Box(
+                                    modifier = Modifier
+                                        .size(28.dp)
+                                        .clip(CircleShape)
+                                        .background(style.pillBg)
+                                        .border(1.5.dp, style.border, CircleShape)
+                                        .clickable { onMoveWidgetToPage(w.id, 1) },
+                                    contentAlignment = Alignment.Center,
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.AutoMirrored.Rounded.ArrowForward,
+                                        contentDescription = "На следующий экран",
+                                        tint = style.textPrimary,
+                                        modifier = Modifier.size(15.dp),
+                                    )
+                                }
+                            }
                             if (canConfigureApps) {
                                 Box(
                                     modifier = Modifier
                                         .size(28.dp)
                                         .clip(CircleShape)
                                         .background(style.accent)
-                                        .border(2.dp, Color(0xFF0F1115), CircleShape)
+                                        .border(2.dp, style.background, CircleShape)
                                         .clickable { onConfigureWidgetApps(w.id) },
                                     contentAlignment = Alignment.Center,
                                 ) {
                                     Icon(
                                         imageVector = Icons.Rounded.SwapHoriz,
                                         contentDescription = "Заменить / настроить",
-                                        tint = Color(0xFF0F1115),
+                                        tint = style.onAccent,
                                         modifier = Modifier.size(16.dp),
                                     )
                                 }
@@ -2038,8 +2292,8 @@ private fun WidgetGridPage(
                                 modifier = Modifier
                                     .size(28.dp)
                                     .clip(CircleShape)
-                                    .background(Color(0xFFEF4444))
-                                    .border(2.dp, Color(0xFF0F1115), CircleShape)
+                                    .background(style.error)
+                                    .border(2.dp, style.background, CircleShape)
                                     .clickable { onDeleteWidget(w.id) },
                                 contentAlignment = Alignment.Center,
                             ) {
@@ -2195,6 +2449,51 @@ private fun ContactShortcutCard(
 }
 
 @Composable
+private fun AndroidAppWidgetCard(
+    appWidgetId: Int?,
+    appWidgetHost: android.appwidget.AppWidgetHost?,
+    appWidgetManager: android.appwidget.AppWidgetManager,
+) {
+    val style = LocalAutoLauncherStyle.current
+    val context = LocalContext.current
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .autoLauncherGlass(style, radius = style.cardRadius)
+            .padding(6.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        if (appWidgetId == null || appWidgetHost == null) {
+            Text(
+                text = "Виджет недоступен",
+                color = style.textSecondary,
+                fontSize = 12.sp,
+            )
+        } else {
+            val info = remember(appWidgetId) {
+                runCatching { appWidgetManager.getAppWidgetInfo(appWidgetId) }.getOrNull()
+            }
+            if (info == null) {
+                Text(
+                    text = "Провайдер удалён",
+                    color = style.textSecondary,
+                    fontSize = 12.sp,
+                )
+            } else {
+                androidx.compose.ui.viewinterop.AndroidView(
+                    modifier = Modifier.fillMaxSize(),
+                    factory = {
+                        appWidgetHost.createView(context, appWidgetId, info).apply {
+                            setAppWidget(appWidgetId, info)
+                        }
+                    },
+                )
+            }
+        }
+    }
+}
+
+@Composable
 private fun AppShortcutCard(
     appPackage: String?,
     appLabel: String?,
@@ -2202,7 +2501,6 @@ private fun AppShortcutCard(
 ) {
     val context = LocalContext.current
     val style = LocalAutoLauncherStyle.current
-    val pagerScope = rememberCoroutineScope()
     val iconBmp = remember(appPackage) {
         if (appPackage.isNullOrBlank()) null
         else runCatching { context.packageManager.getApplicationIcon(appPackage).toBitmap(96, 96) }.getOrNull()
@@ -2210,9 +2508,7 @@ private fun AppShortcutCard(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .clip(RoundedCornerShape(style.cardRadius))
-            .background(style.glassSurface)
-            .border(1.dp, style.border, RoundedCornerShape(style.cardRadius))
+            .autoLauncherGlass(style, radius = style.cardRadius)
             .clickable(enabled = !appPackage.isNullOrBlank(), onClick = onLaunch)
             .padding(8.dp),
         verticalArrangement = Arrangement.Center,
@@ -2237,65 +2533,6 @@ private fun AppShortcutCard(
 }
 
 @Composable
-private fun QuickActionsCard(
-    onHomeClick: () -> Unit,
-    onWorkClick: () -> Unit,
-    onObdClick: () -> Unit,
-) {
-    val style = LocalAutoLauncherStyle.current
-    val actions = listOf(
-        Triple(Icons.Rounded.Home, "Домой", onHomeClick) to false,
-        Triple(Icons.Rounded.Work, "Работа", onWorkClick) to false,
-        Triple(Icons.Rounded.Speed, "OBD2", onObdClick) to true,
-    )
-    Row(
-        modifier = Modifier
-            .fillMaxSize()
-            .clip(RoundedCornerShape(style.cardRadius))
-            .background(style.glassSurface)
-            .border(1.dp, style.border, RoundedCornerShape(style.cardRadius))
-            .padding(horizontal = 10.dp, vertical = 10.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        actions.forEach { (triple, highlighted) ->
-            val (icon, label, action) = triple
-            Row(
-                modifier = Modifier
-                    .weight(1f)
-                    .fillMaxHeight()
-                    .clip(RoundedCornerShape(14.dp))
-                    .background(if (highlighted) style.accent.copy(alpha = 0.16f) else style.subTile)
-                    .border(
-                        width = 1.dp,
-                        color = if (highlighted) style.accent.copy(alpha = 0.35f) else style.borderSubtle,
-                        shape = RoundedCornerShape(14.dp),
-                    )
-                    .clickable(onClick = action)
-                    .padding(horizontal = 10.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
-            ) {
-                Icon(
-                    imageVector = icon,
-                    contentDescription = label,
-                    tint = if (highlighted) Color(0xFF7DD3FC) else style.textPrimary,
-                    modifier = Modifier.size(18.dp),
-                )
-                Text(
-                    text = label,
-                    color = if (highlighted) Color(0xFFBAE6FD) else style.textPrimary,
-                    fontSize = 12.sp,
-                    fontWeight = FontWeight.SemiBold,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-            }
-        }
-    }
-}
-
-@Composable
 private fun WeatherCard() {
     val context = LocalContext.current
     val style = LocalAutoLauncherStyle.current
@@ -2306,12 +2543,7 @@ private fun WeatherCard() {
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .clip(RoundedCornerShape(style.cardRadius))
-            .background(style.glassSurface)
-            .border(1.dp, style.border, RoundedCornerShape(style.cardRadius))
-            .clickable {
-                // Повторный запрос при тапе
-            }
+            .autoLauncherGlass(style, radius = style.cardRadius)
             .padding(14.dp),
         verticalArrangement = Arrangement.SpaceBetween,
     ) {
@@ -2385,9 +2617,7 @@ private fun AppGridCard(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .clip(RoundedCornerShape(style.cardRadius))
-            .background(style.glassSurface)
-            .border(1.dp, style.border, RoundedCornerShape(style.cardRadius))
+            .autoLauncherGlass(style, radius = style.cardRadius)
             .padding(horizontal = 12.dp, vertical = 12.dp),
         verticalArrangement = Arrangement.SpaceEvenly,
     ) {
@@ -2459,13 +2689,11 @@ private fun ClockCard() {
     BoxWithConstraints(
         modifier = Modifier
             .fillMaxSize()
-            .clip(RoundedCornerShape(style.cardRadius))
-            .background(style.glassSurface)
-            .border(1.dp, style.border, RoundedCornerShape(style.cardRadius))
+            .autoLauncherGlass(style, radius = style.cardRadius)
             .padding(12.dp),
     ) {
         if (maxWidth > maxHeight * 1.45f) {
-            // Адаптивный цифровой режим в стиле CC4 Pro home.html
+            // Адаптивный цифровой режим в едином оформлении темы
             Row(
                 modifier = Modifier.fillMaxSize(),
                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -2473,7 +2701,7 @@ private fun ClockCard() {
             ) {
                 Text(
                     text = timeText,
-                    color = Color.White,
+                    color = style.textPrimary,
                     fontSize = 48.sp,
                     fontWeight = FontWeight.Light,
                     maxLines = 1,

@@ -44,12 +44,21 @@ fun DiagnosticsPanel(
     val scope = rememberCoroutineScope()
     val uploader = remember { GistLogUploader() }
 
-    var previewText by remember { mutableStateOf(AppLog.exportText().ifBlank { "Нажмите «Собрать отчёт», чтобы получить логи и состояние служб." }) }
-    var gistResult by remember { mutableStateOf<String?>(null) }
+    var previewText by remember {
+        mutableStateOf(
+            AppLog.exportText().ifBlank { "Нажмите «Собрать и сохранить», чтобы получить полный отчёт (логи, root, Vector, экраны)." },
+        )
+    }
+    var statusText by remember { mutableStateOf<String?>(null) }
     var busy by remember { mutableStateOf(false) }
 
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Text("Диагностика и отправка логов в GitHub Gist", color = style.textPrimary, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+        Text(
+            "Диагностика магнитолы",
+            color = style.textPrimary,
+            fontSize = 15.sp,
+            fontWeight = FontWeight.SemiBold,
+        )
 
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -59,51 +68,52 @@ fun DiagnosticsPanel(
                 enabled = !busy,
                 onClick = {
                     busy = true
+                    statusText = "Сбор полных данных..."
                     scope.launch {
                         val snap = DiagnosticsCollector.collect(context, MediaListenerService::class.java.name)
-                        previewText = buildString {
-                            appendLine("=== SYSTEM ===")
-                            appendLine(snap.systemSummary)
-                            appendLine("\n=== APP LOG ===")
-                            appendLine(snap.appLog)
-                            appendLine("\n=== LOGCAT ===")
-                            appendLine(snap.logcatTail.take(4000))
-                        }
-                        busy = false
-                    }
-                },
-                modifier = Modifier.weight(1f),
-            ) {
-                Text("Собрать отчёт", color = style.textPrimary)
-            }
-
-            Button(
-                enabled = !busy,
-                colors = ButtonDefaults.buttonColors(containerColor = style.accent, contentColor = style.onAccent),
-                onClick = {
-                    busy = true
-                    gistResult = "Загрузка в GitHub Gist..."
-                    scope.launch {
-                        val snap = DiagnosticsCollector.collect(context, MediaListenerService::class.java.name)
-                        val res = uploader.upload(gistToken, snap, edition)
-                        gistResult = res.fold(
-                            onSuccess = { "Gist создан: $it" },
-                            onFailure = { "Ошибка: ${it.message}" },
+                        val saved = DiagnosticsCollector.saveReportToFile(context, snap)
+                        previewText = snap.toCombinedText().take(8000)
+                        statusText = saved.fold(
+                            onSuccess = { "Отчёт сохранён: ${it.absolutePath}" },
+                            onFailure = { "Собрано, но не удалось сохранить: ${it.message}" },
                         )
                         busy = false
                     }
                 },
                 modifier = Modifier.weight(1f),
             ) {
-                Text("Отправить в Gist")
+                Text("Собрать и сохранить", color = style.textPrimary)
+            }
+
+            if (gistToken.isNotBlank()) {
+                Button(
+                    enabled = !busy,
+                    colors = ButtonDefaults.buttonColors(containerColor = style.accent, contentColor = style.onAccent),
+                    onClick = {
+                        busy = true
+                        statusText = "Загрузка в GitHub Gist..."
+                        scope.launch {
+                            val snap = DiagnosticsCollector.collect(context, MediaListenerService::class.java.name)
+                            val res = uploader.upload(gistToken, snap, edition)
+                            statusText = res.fold(
+                                onSuccess = { "Gist создан: $it" },
+                                onFailure = { "Ошибка: ${it.message}" },
+                            )
+                            busy = false
+                        }
+                    },
+                    modifier = Modifier.weight(1f),
+                ) {
+                    Text("Отправить в Gist")
+                }
             }
         }
 
-        if (gistResult != null) {
+        if (statusText != null) {
             Text(
-                text = gistResult!!,
+                text = statusText!!,
                 color = style.accent,
-                fontSize = 13.sp,
+                fontSize = 12.sp,
                 modifier = Modifier
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(8.dp))
@@ -119,7 +129,7 @@ fun DiagnosticsPanel(
             fontFamily = FontFamily.Monospace,
             modifier = Modifier
                 .fillMaxWidth()
-                .heightIn(min = 120.dp, max = 260.dp)
+                .heightIn(min = 120.dp, max = 240.dp)
                 .clip(RoundedCornerShape(10.dp))
                 .background(style.background)
                 .border(1.dp, style.border, RoundedCornerShape(10.dp))

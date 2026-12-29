@@ -112,19 +112,22 @@ enum class ShadeTileItem(val label: String) {
 
 @Serializable
 enum class WidgetCategory(val label: String) {
-    GENERAL("Обычные"),
+    GENERAL("Основные"),
     OBD2("OBD2"),
+    APPS("Приложения"),
 }
 
 @Serializable
 enum class WidgetType {
     MAP_HOST,
     MEDIA,
+    FM_RADIO,
     CLOCK,
     WEATHER,
     QUICK_ACTIONS,
     APP_GRID,
     APP_SHORTCUT,
+    APP_WIDGET,
     CONTACT_SHORTCUT,
     TELEMETRY,
     OBD_RPM,
@@ -159,6 +162,7 @@ data class WidgetPlacement(
     val activePackage: String? = null,
     val pinnedPackages: List<String> = emptyList(),
     val barPosition: String = "bottom",
+    val appWidgetId: Int? = null,
 )
 
 data class LauncherSettings(
@@ -192,6 +196,7 @@ data class LauncherSettings(
     val shadeTilesEnabled: Set<ShadeTileItem> = DEFAULT_SHADE_TILES_ENABLED,
     val shadeTilesOrder: List<ShadeTileItem> = DEFAULT_SHADE_TILES_ORDER,
     val defaultNavPackage: String = "",
+    val defaultMediaPackage: String = "",
     val obdEnabled: Boolean = true,
     val obdEmulationEnabled: Boolean = false,
     val devSimulatePhoneBattery: Boolean = false,
@@ -261,13 +266,24 @@ data class LauncherSettings(
             "com.syu.dvr",
         )
 
-        // Оставлены только рабочие, понятные виджеты (остальное удалено из каталога по запросу)
         val WIDGET_CATALOG = listOf(
-            WidgetCatalogItem(WidgetType.MAP_HOST, WidgetCategory.GENERAL, "Окно приложения / Карта", "Одно или несколько приложений с панелью", 5, 6),
-            WidgetCatalogItem(WidgetType.MEDIA, WidgetCategory.GENERAL, "Музыка и радио", "Адаптивный плеер с выбором источника", 3, 6),
-            WidgetCatalogItem(WidgetType.BRIGHTNESS, WidgetCategory.GENERAL, "Яркость", "Анимированный ползунок экрана", 4, 2),
-            WidgetCatalogItem(WidgetType.VOLUME, WidgetCategory.GENERAL, "Громкость", "Анимированный ползунок звука", 4, 2),
-            WidgetCatalogItem(WidgetType.CONTACT_SHORTCUT, WidgetCategory.GENERAL, "Контакт", "Быстрый звонок в 1 тап", 1, 1),
+            // Основные
+            WidgetCatalogItem(WidgetType.MAP_HOST, WidgetCategory.GENERAL, "Карта / Окно приложения", "Встроенное окно с выбором по умолчанию", 5, 6),
+            WidgetCatalogItem(WidgetType.MEDIA, WidgetCategory.GENERAL, "Музыка", "Адаптивный плеер с активными источниками", 4, 4),
+            WidgetCatalogItem(WidgetType.FM_RADIO, WidgetCategory.GENERAL, "FM-радио", "Адаптивное радио с пресетами", 5, 3),
+            WidgetCatalogItem(WidgetType.CLOCK, WidgetCategory.GENERAL, "Часы и дата", "Цифровые или аналоговые", 3, 2),
+            WidgetCatalogItem(WidgetType.WEATHER, WidgetCategory.GENERAL, "Погода", "Текущая температура и прогноз", 3, 2),
+            WidgetCatalogItem(WidgetType.BRIGHTNESS, WidgetCategory.GENERAL, "Яркость", "Ползунок яркости экрана", 4, 2),
+            WidgetCatalogItem(WidgetType.VOLUME, WidgetCategory.GENERAL, "Громкость", "Ползунок громкости звука", 4, 2),
+            WidgetCatalogItem(WidgetType.APP_GRID, WidgetCategory.GENERAL, "Полка приложений", "Сетка 3×2 выбранных ярлыков", 4, 3),
+            WidgetCatalogItem(WidgetType.CONTACT_SHORTCUT, WidgetCategory.GENERAL, "Контакт", "Быстрый звонок в 1 тап", 2, 2),
+            // OBD2
+            WidgetCatalogItem(WidgetType.TELEMETRY, WidgetCategory.OBD2, "OBD2 Дашборд", "Все основные датчики HR15DE", 6, 4),
+            WidgetCatalogItem(WidgetType.OBD_SPEED, WidgetCategory.OBD2, "Скорость", "Датчик VSS (км/ч)", 3, 2),
+            WidgetCatalogItem(WidgetType.OBD_RPM, WidgetCategory.OBD2, "Обороты", "Тахометр (об/мин)", 3, 2),
+            WidgetCatalogItem(WidgetType.OBD_COOLANT, WidgetCategory.OBD2, "Температура ОЖ", "Двигатель (°C)", 3, 2),
+            WidgetCatalogItem(WidgetType.OBD_VOLTAGE, WidgetCategory.OBD2, "Бортсеть", "Напряжение АКБ (В)", 3, 2),
+            WidgetCatalogItem(WidgetType.OBD_FUEL, WidgetCategory.OBD2, "Расход", "Мгновенный расход (л/ч)", 3, 2),
         )
 
         fun defaultPlacements(): List<WidgetPlacement> = listOf(
@@ -286,46 +302,37 @@ data class LauncherSettings(
                 page = 0,
                 col = 5,
                 row = 0,
-                colSpan = 3,
-                rowSpan = 6,
+                colSpan = 4,
+                rowSpan = 4,
             ),
             WidgetPlacement(
                 id = "w_clock",
                 type = WidgetType.CLOCK,
                 page = 0,
-                col = 8,
+                col = 9,
                 row = 0,
-                colSpan = 2,
+                colSpan = 3,
                 rowSpan = 2,
             ),
             WidgetPlacement(
                 id = "w_weather",
                 type = WidgetType.WEATHER,
                 page = 0,
-                col = 10,
-                row = 0,
-                colSpan = 2,
+                col = 9,
+                row = 2,
+                colSpan = 3,
                 rowSpan = 2,
             ),
             WidgetPlacement(
-                id = "w_quick",
-                type = WidgetType.QUICK_ACTIONS,
+                id = "w_radio",
+                type = WidgetType.FM_RADIO,
                 page = 0,
-                col = 8,
-                row = 2,
-                colSpan = 4,
-                rowSpan = 1,
+                col = 5,
+                row = 4,
+                colSpan = 7,
+                rowSpan = 2,
             ),
-            WidgetPlacement(
-                id = "w_apps_grid",
-                type = WidgetType.APP_GRID,
-                page = 0,
-                col = 8,
-                row = 3,
-                colSpan = 4,
-                rowSpan = 3,
-            ),
-            // Страница 2 — полноценный экран телеметрии OBD2 (HR15DE)
+            // Страница 2 — адаптивный экран телеметрии OBD2 (HR15DE)
             WidgetPlacement(
                 id = "w_telemetry",
                 type = WidgetType.TELEMETRY,

@@ -8,9 +8,9 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -22,7 +22,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Pause
 import androidx.compose.material.icons.rounded.PlayArrow
-import androidx.compose.material.icons.rounded.Sensors
+import androidx.compose.material.icons.rounded.Radio
 import androidx.compose.material.icons.rounded.SkipNext
 import androidx.compose.material.icons.rounded.SkipPrevious
 import androidx.compose.material.icons.rounded.Tune
@@ -37,14 +37,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawWithContent
-import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -58,16 +53,6 @@ import com.autolauncher.telemetry.TelemetryData
 import java.util.Locale
 import kotlin.math.abs
 
-// Токены из teyes_cc4_pro_1_1_1/code.html
-private val Cc4GlassFill = Color(0xB8181C24) // rgba(24, 28, 36, 0.72)
-private val Cc4GlassBorder = Color(0x17FFFFFF) // rgba(255, 255, 255, 0.09)
-private val Cc4SubTileFillAlt = Color(0x0DFFFFFF)
-private val Cc4SubTileBorder = Color(0x12FFFFFF)
-private val Cc4Accent = Color(0xFF38BDF8)
-private val Cc4AccentSoft = Color(0xFF7DD3FC)
-private val Cc4TextPrimary = Color(0xFFF8FAFC)
-private val Cc4TextSecondary = Color(0xFF94A3B8)
-
 private val TnumStyle = TextStyle(fontFeatureSettings = "tnum")
 
 /**
@@ -79,8 +64,7 @@ internal fun Modifier.cc4Glass(radius: Dp = 18.dp): Modifier {
 }
 
 /**
- * Главный экран AutoLauncher (1280×720).
- * Оставлен виджет FM-радио и свободная зона справа под будущие виджеты.
+ * Классический главный экран AutoLauncher (1280×720).
  */
 @Composable
 fun Cc4HomePage(
@@ -108,61 +92,20 @@ fun Cc4HomePage(
     onEnterEditMode: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
-    val context = LocalContext.current
-
-    // Локальное состояние FM-радио
-    val presets = remember { listOf(106.5f, 101.2f, 103.7f, 105.7f, 88.7f) }
-    var radioFreq by remember { mutableFloatStateOf(106.5f) }
-    var radioPlaying by remember { mutableStateOf(false) }
-
-    val gap = 10.dp
-    val cardRadius = 18.dp
-
+    val style = LocalAutoLauncherStyle.current
     Row(
         modifier = modifier
             .fillMaxSize()
             .padding(start = 14.dp, end = 6.dp, top = 4.dp, bottom = 4.dp),
-        horizontalArrangement = Arrangement.spacedBy(gap),
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        // ЛЕВАЯ КОЛОНКА (5/12): FM-радио
-        Column(
+        FmRadioWidget(
+            onLaunchPackage = onLaunchPackage,
+            radius = style.cardRadius,
             modifier = Modifier
                 .weight(5f)
                 .fillMaxHeight(),
-            verticalArrangement = Arrangement.spacedBy(gap),
-        ) {
-            FmRadioCard(
-                frequency = radioFreq,
-                presets = presets,
-                isPlaying = radioPlaying,
-                radius = cardRadius,
-                onOpenRadio = {
-                    val radio = listOf("com.syu.radio", "com.syu.music")
-                        .firstOrNull { context.packageManager.getLaunchIntentForPackage(it) != null }
-                    if (radio != null) onLaunchPackage(radio)
-                },
-                onSelectPreset = { radioFreq = it },
-                onPrev = {
-                    val idx = presets.indexOfFirst { abs(it - radioFreq) < 0.05f }
-                    radioFreq = if (idx > 0) presets[idx - 1] else presets.last()
-                },
-                onNext = {
-                    val idx = presets.indexOfFirst { abs(it - radioFreq) < 0.05f }
-                    radioFreq = if (idx in 0 until presets.lastIndex) presets[idx + 1] else presets.first()
-                },
-                onTogglePlay = { radioPlaying = !radioPlaying },
-                onOpenDsp = {
-                    val eq = listOf("com.syu.eq", "com.android.musicfx")
-                        .firstOrNull { context.packageManager.getLaunchIntentForPackage(it) != null }
-                    if (eq != null) onLaunchPackage(eq)
-                },
-                modifier = Modifier
-                    .weight(1f)
-                    .fillMaxWidth(),
-            )
-        }
-
-        // ПРАВАЯ КОЛОНКА (7/12): свободная зона под будущие виджеты (долгое нажатие — конструктор экранов)
+        )
         Box(
             modifier = Modifier
                 .weight(7f)
@@ -175,7 +118,47 @@ fun Cc4HomePage(
 }
 
 @Composable
-private fun FmRadioCard(
+internal fun FmRadioWidget(
+    onLaunchPackage: (String) -> Unit,
+    radius: Dp = LocalAutoLauncherStyle.current.cardRadius,
+    modifier: Modifier = Modifier,
+) {
+    val context = LocalContext.current
+    val presets = remember { listOf(106.5f, 101.2f, 103.7f, 105.7f, 88.7f) }
+    var radioFreq by remember { mutableFloatStateOf(106.5f) }
+    var radioPlaying by remember { mutableStateOf(false) }
+
+    FmRadioCard(
+        frequency = radioFreq,
+        presets = presets,
+        isPlaying = radioPlaying,
+        radius = radius,
+        onOpenRadio = {
+            val radio = listOf("com.syu.radio", "com.syu.music")
+                .firstOrNull { context.packageManager.getLaunchIntentForPackage(it) != null }
+            if (radio != null) onLaunchPackage(radio)
+        },
+        onSelectPreset = { radioFreq = it },
+        onPrev = {
+            val idx = presets.indexOfFirst { abs(it - radioFreq) < 0.05f }
+            radioFreq = if (idx > 0) presets[idx - 1] else presets.last()
+        },
+        onNext = {
+            val idx = presets.indexOfFirst { abs(it - radioFreq) < 0.05f }
+            radioFreq = if (idx in 0 until presets.lastIndex) presets[idx + 1] else presets.first()
+        },
+        onTogglePlay = { radioPlaying = !radioPlaying },
+        onOpenDsp = {
+            val eq = listOf("com.syu.eq", "com.android.musicfx")
+                .firstOrNull { context.packageManager.getLaunchIntentForPackage(it) != null }
+            if (eq != null) onLaunchPackage(eq)
+        },
+        modifier = modifier,
+    )
+}
+
+@Composable
+internal fun FmRadioCard(
     frequency: Float,
     presets: List<Float>,
     isPlaying: Boolean,
@@ -188,210 +171,213 @@ private fun FmRadioCard(
     onOpenDsp: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Column(
+    val style = LocalAutoLauncherStyle.current
+    BoxWithConstraints(
         modifier = modifier
             .cc4Glass(radius)
-            .padding(horizontal = 15.dp, vertical = 14.dp),
-        verticalArrangement = Arrangement.SpaceBetween,
+            .padding(horizontal = 14.dp, vertical = 12.dp),
     ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .clickable(onClick = onOpenRadio),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically,
+        val compact = maxHeight < 190.dp
+        val showScale = maxHeight >= 165.dp
+
+        Column(
+            modifier = Modifier.fillMaxSize(),
+            verticalArrangement = Arrangement.SpaceBetween,
         ) {
             Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable(onClick = onOpenRadio),
+                horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
-                modifier = Modifier.weight(1f),
             ) {
-                Box(
-                    modifier = Modifier
-                        .size(42.dp)
-                        .clip(RoundedCornerShape(12.dp))
-                        .background(Cc4Accent.copy(alpha = 0.15f))
-                        .border(1.dp, Cc4Accent.copy(alpha = 0.30f), RoundedCornerShape(12.dp)),
-                    contentAlignment = Alignment.Center,
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    modifier = Modifier.weight(1f),
                 ) {
-                    Icon(
-                        imageVector = Icons.Rounded.Sensors,
-                        contentDescription = null,
-                        tint = Cc4AccentSoft,
-                        modifier = Modifier.size(22.dp),
-                    )
-                }
-                Column(modifier = Modifier.weight(1f)) {
+                    Box(
+                        modifier = Modifier
+                            .size(if (compact) 34.dp else 40.dp)
+                            .clip(RoundedCornerShape(10.dp))
+                            .background(style.accent.copy(alpha = 0.16f))
+                            .border(1.dp, style.accent.copy(alpha = 0.35f), RoundedCornerShape(10.dp)),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.Radio,
+                            contentDescription = null,
+                            tint = style.accent,
+                            modifier = Modifier.size(if (compact) 18.dp else 22.dp),
+                        )
+                    }
                     Text(
-                        text = "FM-радио",
-                        color = Cc4TextPrimary,
-                        fontSize = 14.sp,
+                        text = "FM",
+                        color = style.textPrimary,
+                        fontSize = if (compact) 14.sp else 16.sp,
                         fontWeight = FontWeight.SemiBold,
                         maxLines = 1,
                     )
-                    Text(
-                        text = "Teyes · FM",
-                        color = Cc4AccentSoft,
-                        fontSize = 10.5.sp,
-                        maxLines = 1,
-                    )
                 }
-            }
-            Column(horizontalAlignment = Alignment.End) {
-                Text(
-                    text = String.format(Locale.US, "%.2f", frequency),
-                    color = Cc4TextPrimary,
-                    fontSize = 24.sp,
-                    fontWeight = FontWeight.SemiBold,
-                    letterSpacing = (-0.5).sp,
-                    style = TnumStyle,
-                    maxLines = 1,
-                )
-                Text("MHz", color = Cc4TextSecondary, fontSize = 10.sp)
-            }
-        }
-
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(5.dp),
-        ) {
-            presets.forEach { preset ->
-                val active = abs(preset - frequency) < 0.05f
-                Box(
-                    modifier = Modifier
-                        .weight(1f)
-                        .height(30.dp)
-                        .clip(RoundedCornerShape(7.dp))
-                        .background(if (active) Cc4Accent.copy(alpha = 0.20f) else Cc4SubTileFillAlt)
-                        .border(
-                            1.dp,
-                            if (active) Cc4Accent.copy(alpha = 0.42f) else Cc4SubTileBorder,
-                            RoundedCornerShape(7.dp),
-                        )
-                        .clickable { onSelectPreset(preset) },
-                    contentAlignment = Alignment.Center,
+                Row(
+                    verticalAlignment = Alignment.Bottom,
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
                     Text(
-                        text = String.format(Locale.US, "%.1f", preset),
-                        color = if (active) Cc4AccentSoft else Cc4TextSecondary,
-                        fontSize = 10.5.sp,
-                        fontWeight = if (active) FontWeight.SemiBold else FontWeight.Medium,
+                        text = String.format(Locale.US, "%.1f", frequency),
+                        color = style.textPrimary,
+                        fontSize = if (compact) 24.sp else 30.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        letterSpacing = (-0.5).sp,
                         style = TnumStyle,
                         maxLines = 1,
                     )
-                }
-            }
-        }
-
-        Column(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(4.dp),
-        ) {
-            Canvas(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(28.dp)
-                    .padding(horizontal = 6.dp),
-            ) {
-                val ticks = 21
-                val step = size.width / (ticks - 1)
-                val centerY = size.height * 0.56f
-                for (i in 0 until ticks) {
-                    val x = i * step
-                    val isMajor = i % 5 == 0
-                    val isCenter = i == 10
-                    val h = when {
-                        isCenter -> 18.dp.toPx()
-                        isMajor -> 14.dp.toPx()
-                        else -> 7.dp.toPx()
-                    }
-                    val strokeW = if (isMajor) 1.5.dp.toPx() else 1.dp.toPx()
-                    val color = when {
-                        isCenter -> Color.White.copy(alpha = 0.72f)
-                        isMajor -> Color.White.copy(alpha = 0.50f)
-                        else -> Color.White.copy(alpha = 0.25f)
-                    }
-                    drawLine(
-                        color = color,
-                        start = Offset(x, centerY - h / 2f),
-                        end = Offset(x, centerY + h / 2f),
-                        strokeWidth = strokeW,
+                    Text(
+                        text = "MHz",
+                        color = style.textSecondary,
+                        fontSize = 11.sp,
+                        modifier = Modifier.padding(bottom = if (compact) 3.dp else 5.dp),
                     )
                 }
-                val cx = size.width / 2f
-                val triW = 8.dp.toPx()
-                val triH = 6.dp.toPx()
-                val tri = Path().apply {
-                    moveTo(cx - triW / 2f, 0f)
-                    lineTo(cx + triW / 2f, 0f)
-                    lineTo(cx, triH)
-                    close()
-                }
-                drawPath(tri, color = Cc4Accent)
-                drawLine(
-                    color = Cc4Accent,
-                    start = Offset(cx, triH - 1f),
-                    end = Offset(cx, size.height),
-                    strokeWidth = 2.dp.toPx(),
-                )
             }
-            Row(horizontalArrangement = Arrangement.spacedBy(48.dp)) {
-                Text("106", color = Cc4TextSecondary, fontSize = 10.sp, style = TnumStyle)
-                Text("107", color = Cc4TextSecondary, fontSize = 10.sp, style = TnumStyle)
-            }
-        }
 
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Box(
-                modifier = Modifier
-                    .size(38.dp)
-                    .clip(CircleShape)
-                    .clickable(onClick = onPrev),
-                contentAlignment = Alignment.Center,
-            ) {
-                Icon(Icons.Rounded.SkipPrevious, contentDescription = "Предыдущая", tint = Cc4TextPrimary, modifier = Modifier.size(26.dp))
+            if (showScale) {
+                Canvas(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(26.dp)
+                        .padding(horizontal = 4.dp),
+                ) {
+                    val ticks = 21
+                    val step = size.width / (ticks - 1)
+                    val centerY = size.height * 0.60f
+                    for (i in 0 until ticks) {
+                        val x = i * step
+                        val isMajor = i % 5 == 0
+                        val isCenter = i == 10
+                        val h = when {
+                            isCenter -> 16.dp.toPx()
+                            isMajor -> 12.dp.toPx()
+                            else -> 6.dp.toPx()
+                        }
+                        val strokeW = if (isMajor) 1.5.dp.toPx() else 1.dp.toPx()
+                        val color = when {
+                            isCenter -> style.textPrimary.copy(alpha = 0.8f)
+                            isMajor -> style.textSecondary.copy(alpha = 0.6f)
+                            else -> style.textSecondary.copy(alpha = 0.3f)
+                        }
+                        drawLine(
+                            color = color,
+                            start = Offset(x, centerY - h / 2f),
+                            end = Offset(x, centerY + h / 2f),
+                            strokeWidth = strokeW,
+                        )
+                    }
+                    val cx = size.width / 2f
+                    val triW = 8.dp.toPx()
+                    val triH = 6.dp.toPx()
+                    val tri = Path().apply {
+                        moveTo(cx - triW / 2f, 0f)
+                        lineTo(cx + triW / 2f, 0f)
+                        lineTo(cx, triH)
+                        close()
+                    }
+                    drawPath(tri, color = style.accent)
+                    drawLine(
+                        color = style.accent,
+                        start = Offset(cx, triH - 1f),
+                        end = Offset(cx, size.height),
+                        strokeWidth = 2.dp.toPx(),
+                    )
+                }
             }
-            Box(
-                modifier = Modifier
-                    .size(42.dp)
-                    .clip(CircleShape)
-                    .background(Cc4Accent)
-                    .clickable(onClick = onTogglePlay),
-                contentAlignment = Alignment.Center,
-            ) {
-                Icon(
-                    imageVector = if (isPlaying) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
-                    contentDescription = if (isPlaying) "Пауза" else "Играть",
-                    tint = Color(0xFF05070B),
-                    modifier = Modifier.size(26.dp),
-                )
-            }
-            Box(
-                modifier = Modifier
-                    .size(38.dp)
-                    .clip(CircleShape)
-                    .clickable(onClick = onNext),
-                contentAlignment = Alignment.Center,
-            ) {
-                Icon(Icons.Rounded.SkipNext, contentDescription = "Следующая", tint = Cc4TextPrimary, modifier = Modifier.size(26.dp))
-            }
+
             Row(
-                modifier = Modifier
-                    .height(32.dp)
-                    .clip(RoundedCornerShape(999.dp))
-                    .background(Color(0x1AFFFFFF))
-                    .clickable(onClick = onOpenDsp)
-                    .padding(horizontal = 11.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(4.dp),
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
             ) {
-                Icon(Icons.Rounded.Tune, contentDescription = "DSP", tint = Cc4TextPrimary, modifier = Modifier.size(14.dp))
-                Text("DSP", color = Cc4TextPrimary, fontSize = 10.5.sp, fontWeight = FontWeight.SemiBold)
+                presets.forEach { preset ->
+                    val active = abs(preset - frequency) < 0.05f
+                    Box(
+                        modifier = Modifier
+                            .weight(1f)
+                            .height(if (compact) 28.dp else 32.dp)
+                            .clip(RoundedCornerShape(8.dp))
+                            .background(if (active) style.accent.copy(alpha = 0.22f) else style.subTile)
+                            .border(
+                                1.dp,
+                                if (active) style.accent.copy(alpha = 0.60f) else style.borderSubtle,
+                                RoundedCornerShape(8.dp),
+                            )
+                            .clickable { onSelectPreset(preset) },
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Text(
+                            text = String.format(Locale.US, "%.1f", preset),
+                            color = if (active) style.accent else style.textSecondary,
+                            fontSize = 11.sp,
+                            fontWeight = if (active) FontWeight.SemiBold else FontWeight.Medium,
+                            style = TnumStyle,
+                            maxLines = 1,
+                        )
+                    }
+                }
+            }
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Box(
+                    modifier = Modifier
+                        .size(if (compact) 34.dp else 38.dp)
+                        .clip(CircleShape)
+                        .background(style.pillBg)
+                        .clickable(onClick = onPrev),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Icon(Icons.Rounded.SkipPrevious, contentDescription = "Предыдущая", tint = style.textPrimary, modifier = Modifier.size(22.dp))
+                }
+                Box(
+                    modifier = Modifier
+                        .size(if (compact) 38.dp else 44.dp)
+                        .clip(CircleShape)
+                        .background(style.playButtonBg)
+                        .clickable(onClick = onTogglePlay),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Icon(
+                        imageVector = if (isPlaying) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
+                        contentDescription = if (isPlaying) "Пауза" else "Играть",
+                        tint = style.playButtonTint,
+                        modifier = Modifier.size(24.dp),
+                    )
+                }
+                Box(
+                    modifier = Modifier
+                        .size(if (compact) 34.dp else 38.dp)
+                        .clip(CircleShape)
+                        .background(style.pillBg)
+                        .clickable(onClick = onNext),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Icon(Icons.Rounded.SkipNext, contentDescription = "Следующая", tint = style.textPrimary, modifier = Modifier.size(22.dp))
+                }
+                Row(
+                    modifier = Modifier
+                        .height(32.dp)
+                        .clip(RoundedCornerShape(999.dp))
+                        .background(style.pillBg)
+                        .border(1.dp, style.borderSubtle, RoundedCornerShape(999.dp))
+                        .clickable(onClick = onOpenDsp)
+                        .padding(horizontal = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
+                    Icon(Icons.Rounded.Tune, contentDescription = "DSP", tint = style.textPrimary, modifier = Modifier.size(14.dp))
+                    Text("DSP", color = style.textPrimary, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+                }
             }
         }
     }

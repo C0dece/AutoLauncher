@@ -2,6 +2,7 @@ package com.autolauncher.diagnostics
 
 import android.content.Context
 import android.os.Build
+import android.os.Environment
 import com.autolauncher.core.log.AppLog
 import com.autolauncher.core.util.SystemUtils
 import kotlinx.coroutines.Dispatchers
@@ -13,6 +14,7 @@ import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
+import java.io.File
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -37,30 +39,57 @@ data class LogSnapshot(
     val appLog: String,
     val logcatTail: String,
     val systemSummary: String,
-)
+    val rootDiagnostics: String = "",
+) {
+    fun toCombinedText(): String = buildString {
+        appendLine("=== SYSTEM SUMMARY ===")
+        appendLine(systemSummary.trim())
+        if (rootDiagnostics.isNotBlank()) {
+            appendLine("\n=== ROOT / CC3 / VECTOR ===")
+            appendLine(rootDiagnostics.trim())
+        }
+        appendLine("\n=== APP LOG ===")
+        appendLine(appLog.trim())
+        appendLine("\n=== LOGCAT TAIL ===")
+        appendLine(logcatTail.trim())
+    }
+}
 
 object DiagnosticsCollector {
+
+    private fun runCmd(vararg cmd: String, maxChars: Int = 16_000): String? = runCatching {
+        val proc = ProcessBuilder(*cmd).redirectErrorStream(true).start()
+        val text = proc.inputStream.bufferedReader().readText()
+        proc.waitFor()
+        text.trim().takeLast(maxChars)
+    }.getOrNull()?.takeIf { it.isNotBlank() }
+
+    private fun runSu(command: String, maxChars: Int = 20_000): String? =
+        runCmd("su", "-c", command, maxChars = maxChars)
 
     suspend fun collect(
         context: Context,
         mediaListenerClassName: String,
     ): LogSnapshot = withContext(Dispatchers.IO) {
         val appLog = AppLog.exportText().ifBlank { "(журнал приложения пуст)" }
+        val hasRoot = runSu("id", maxChars = 128)?.contains("uid=0") == true
 
-        val logcat = if (SystemUtils.hasReadLogs(context)) {
-            runCatching {
-                val proc = ProcessBuilder("logcat", "-d", "-t", "200", "-v", "time").start()
-                val text = proc.inputStream.bufferedReader().readText()
-                AppLog.redact(text.takeLast(32_000))
-            }.getOrElse { "Ошибка чтения logcat: ${it.message}" }
-        } else {
-            "READ_LOGS не выдан (выполните adb shell pm grant ${context.packageName} android.permission.READ_LOGS)"
+        val logcat = when {
+            hasRoot -> runSu("logcat -d -t 500 -v time", maxChars = 48_000)
+                ?.let { AppLog.redact(it) }
+                ?: "Ошибка чтения logcat через root"
+            SystemUtils.hasReadLogs(context) -> runCmd("logcat", "-d", "-t", "300", "-v", "time", maxChars = 32_000)
+                ?.let { AppLog.redact(it) }
+                ?: "Ошибка чтения logcat"
+            else -> "READ_LOGS не выдан и root недоступен"
         }
 
         val summary = buildString {
             appendLine("Device: ${Build.MANUFACTURER} ${Build.MODEL} (Android ${Build.VERSION.RELEASE}, API ${Build.VERSION.SDK_INT})")
+            appendLine("Display: ${Build.DISPLAY} / Fingerprint: ${Build.FINGERPRINT}")
             appendLine("Package: ${context.packageName}")
             appendLine("Timestamp: ${SimpleDateFormat("yyyy-MM-dd HH:mm:ss Z", Locale.US).format(Date())}")
+            appendLine("ROOT: $hasRoot")
             appendLine("OVERLAY: ${SystemUtils.canDrawOverlays(context)}")
             appendLine("WRITE_SETTINGS: ${SystemUtils.canWriteSettings(context)}")
             appendLine("WRITE_SECURE_SETTINGS: ${SystemUtils.hasWriteSecureSettings(context)}")
@@ -69,11 +98,12 @@ object DiagnosticsCollector {
             appendLine("BATTERY_WHITELIST: ${SystemUtils.isBatteryOptimizationIgnored(context)}")
             appendLine("READ_LOGS: ${SystemUtils.hasReadLogs(context)}")
             appendLine("DUMP: ${SystemUtils.hasDumpPermission(context)}")
-            if (SystemUtils.hasDumpPermission(context)) {
-                val mem = runCatching {
-                    ProcessBuilder("dumpsys", "meminfo", context.packageName).start()
-                        .inputStream.bufferedReader().readText().take(2500)
-                }.getOrNull()
+            if (SystemUtils.hasDumpPermission(context) || hasRoot) {
+                val mem = if (hasRoot) {
+                    runSu("dumpsys meminfo ${context.packageName}", maxChars = 2500)
+                } else {
+                    runCmd("dumpsys", "meminfo", context.packageName, maxChars = 2500)
+                }
                 if (!mem.isNullOrBlank()) {
                     appendLine("\n--- dumpsys meminfo ---")
                     appendLine(AppLog.redact(mem))
@@ -81,7 +111,53 @@ object DiagnosticsCollector {
             }
         }
 
-        LogSnapshot(appLog = appLog, logcatTail = logcat, systemSummary = summary)
+        val rootDiag = if (hasRoot) {
+            buildString {
+                runSu("getprop | grep -iE 'ro\\.fyt\\.|ro\\.syu\\.|persist\\.sys\\.fyt|ro\\.build\\.version\\.incremental|ro\\.product\\.model'", maxChars = 4000)?.let {
+                    appendLine("--- FYT / BUILD PROPS ---")
+                    appendLine(it)
+                }
+                runSu("dumpsys window displays | grep -E 'mOverscan|mDisplayInfoOverscan|mNavigationBarPosition|mStable=|mDock=|mContent=|mCurrentFocus|init='", maxChars = 4000)?.let {
+                    appendLine("\n--- WINDOW DISPLAYS ---")
+                    appendLine(it)
+                }
+                runSu("dumpsys activity services ${context.packageName} | grep -E 'ServiceRecord|isForeground'", maxChars = 2500)?.let {
+                    appendLine("\n--- SERVICES ---")
+                    appendLine(it)
+                }
+                runSu("ls -la /data/adb/modules/ 2>&1; echo '---'; /data/adb/modules/zygisk_vector/cli modules ls 2>&1; echo '---'; /data/adb/modules/zygisk_vector/cli log cat 2>&1 | tail -n 60", maxChars = 6000)?.let {
+                    appendLine("\n--- MAGISK / VECTOR ---")
+                    appendLine(AppLog.redact(it))
+                }
+                runSu("cmd overlay list android | grep -E '^\\[x\\]' ; echo '---'; pm list packages | grep -E 'com\\.syu\\.|com\\.teyes\\.|com\\.android\\.launcher|com\\.tpms' | sort", maxChars = 4000)?.let {
+                    appendLine("\n--- OVERLAYS & TEYES PACKAGES ---")
+                    appendLine(it)
+                }
+            }
+        } else {
+            ""
+        }
+
+        LogSnapshot(
+            appLog = appLog,
+            logcatTail = logcat,
+            systemSummary = summary,
+            rootDiagnostics = rootDiag,
+        )
+    }
+
+    suspend fun saveReportToFile(context: Context, snapshot: LogSnapshot): Result<File> = withContext(Dispatchers.IO) {
+        runCatching {
+            val ts = SimpleDateFormat("yyyy-MM-dd_HH-mm-ss", Locale.US).format(Date())
+            val fileName = "AutoLauncher_diag_$ts.txt"
+            val dir = context.getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS)
+                ?: File(context.cacheDir, "diag")
+            dir.mkdirs()
+            val file = File(dir, fileName)
+            file.writeText(AppLog.redact(snapshot.toCombinedText()))
+            AppLog.i("Diagnostics", "Saved report: ${file.absolutePath}")
+            file
+        }
     }
 }
 
@@ -101,17 +177,23 @@ class GistLogUploader {
     ): Result<String> = withContext(Dispatchers.IO) {
         runCatching {
             val token = githubToken.trim()
-            if (token.isBlank()) error("Не задан GitHub Gist токен (scope: gists:write)")
+            if (token.isBlank()) {
+                error("Токен Gist не задан. Сохраните отчёт в файл или заберите с ПК: scripts/pull_cc3_diag.ps1")
+            }
 
             val ts = SimpleDateFormat("yyyy-MM-dd_HH-mm", Locale.US).format(Date())
+            val files = mutableMapOf(
+                "01_system_summary.txt" to GistFileContent(AppLog.redact(snapshot.systemSummary)),
+                "02_app_log.txt" to GistFileContent(AppLog.redact(snapshot.appLog)),
+                "03_logcat_tail.txt" to GistFileContent(AppLog.redact(snapshot.logcatTail)),
+            )
+            if (snapshot.rootDiagnostics.isNotBlank()) {
+                files["04_root_cc3_vector.txt"] = GistFileContent(AppLog.redact(snapshot.rootDiagnostics))
+            }
             val payload = GistCreateRequest(
                 description = "AutoLauncher ($edition) logs $ts",
                 public = false,
-                files = mapOf(
-                    "01_system_summary.txt" to GistFileContent(AppLog.redact(snapshot.systemSummary)),
-                    "02_app_log.txt" to GistFileContent(AppLog.redact(snapshot.appLog)),
-                    "03_logcat_tail.txt" to GistFileContent(AppLog.redact(snapshot.logcatTail)),
-                ),
+                files = files,
             )
             val body = json.encodeToString(payload).toRequestBody(mediaType)
             val request = Request.Builder()
