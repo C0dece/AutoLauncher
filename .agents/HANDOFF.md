@@ -251,3 +251,11 @@
   - Автоматическая проверка релизов при открытии вкладки и одна кнопка действия («Обновить до …» / «Переустановить …» / «Установить …»).
 - **Скрипт сбора данных с ПК**: [pull_cc3_diag.ps1](file:///d:/Dev/Projects/Tools/AutoLauncher/scripts/pull_cc3_diag.ps1) (USB или Wi-Fi IP → `diag/cc3_<timestamp>/`, папка добавлена в `.gitignore`).
 - **Релиз `v0.1.1` (`versionCode = 2`)**: собраны подписанные `app-full-release.apk` и `app-lite-release.apk` с `.sha256`, установлено и проверено на `emulator-5554`.
+
+## Обновление 2026-12-29 (`v0.1.2`: всё в одном APK + фикс пропавшего дока)
+- Найдены и исправлены причины появления стандартной панели Google без дока:
+  1. `BootAndWakeReceiver.kt` не вызывал `AlwaysOnDockService.start(...)` после `BOOT_COMPLETED` / `MY_PACKAGE_REPLACED` / `ACC_ON`.
+  2. RRO-оверлей (`34dp` / `58dp` / `config_showNavigationBar=true`) и включение `Vector` (`system/0`) не были встроены в APK.
+- В `app/src/main/assets/magisk_bundle/` встроены `AutoLauncherNoStatusBarOverlay.apk` (`com.tiida.overlay.nostatusbar`), `module.prop`, `service.sh`, `privapp-permissions-com.autolauncher.xml`.
+- Добавлен [RootSystemBootstrap.kt](file:///d:/Dev/Projects/Tools/AutoLauncher/core/src/main/kotlin/com/autolauncher/core/util/RootSystemBootstrap.kt): автовыдача прав + OOM `-1000`, автоустановка RRO-модуля в Magisk, автовключение модуля в `Vector` (`system/0`) и блок статуса/кнопок во вкладке «Система».
+- Проверено на `emulator-5554` после перезагрузки: `mStable=[0,34][1222,720]`, `mOverscan=[0,0][1280,720]`, `mNavigationBarPosition=2`, док и статус-бар поднялись автоматически без единой ручной команды.

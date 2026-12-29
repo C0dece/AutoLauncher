@@ -4,8 +4,10 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import com.autolauncher.core.log.AppLog
+import com.autolauncher.core.util.RootSystemBootstrap
 import com.autolauncher.shade.ShadeOverlayService
 import com.autolauncher.telemetry.TelemetryConfig
+import com.autolauncher.ui.AlwaysOnDockService
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
@@ -19,7 +21,11 @@ class BootAndWakeReceiver : BroadcastReceiver() {
         val pending = goAsync()
         CoroutineScope(Dispatchers.IO).launch {
             try {
+                RootSystemBootstrap.applyQuickRuntimeProtection(context)
                 val s = app.settingsRepository.settings.first()
+                // Всегда поднимаем наш док и шторку (после reboot, ACC_ON и обновления APK),
+                // чтобы не оставалась голая стандартная панель Google.
+                AlwaysOnDockService.start(context, s.cameraPackages)
                 if (s.shadeOverlayEnabled) {
                     ShadeOverlayService.start(context, s.cameraPackages)
                 }

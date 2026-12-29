@@ -4,6 +4,7 @@ import android.app.Application
 import android.content.Context
 import com.autolauncher.core.log.AppLog
 import com.autolauncher.core.settings.SettingsRepository
+import com.autolauncher.core.util.RootSystemBootstrap
 import com.autolauncher.core.util.SystemUtils
 import com.autolauncher.telemetry.MockElm327Provider
 import com.autolauncher.telemetry.TelemetryConfig
@@ -44,6 +45,7 @@ class AutoLauncherApplication : Application() {
         AppLog.i("App", "AutoLauncher started (edition=${BuildConfig.EDITION_NAME}, obd=${BuildConfig.OBD_ENABLED})")
 
         appScope.launch {
+            runCatching { RootSystemBootstrap.ensureInstalled(this@AutoLauncherApplication, force = false) }
             val s = settingsRepository.settings.first()
             recreateTelemetryIfNeeded(
                 enabled = s.obdEnabled,

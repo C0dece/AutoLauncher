@@ -21,8 +21,8 @@ android {
         applicationId = "com.autolauncher"
         minSdk = 29 // Android 10 (Teyes CC3)
         targetSdk = 34
-        versionCode = 2
-        versionName = "0.1.1"
+        versionCode = 3
+        versionName = "0.1.2"
         val gistToken = (keystoreProps.getProperty("gistToken") ?: System.getenv("AUTOLAUNCHER_GIST_TOKEN") ?: "")
             .trim()
             .replace("\\", "\\\\")

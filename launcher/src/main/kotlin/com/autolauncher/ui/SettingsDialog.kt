@@ -85,6 +85,7 @@ import com.autolauncher.core.theme.LocalAutoLauncherStyle
 import com.autolauncher.core.theme.autoLauncherGlass
 import com.autolauncher.core.util.AppDiscovery
 import com.autolauncher.core.util.DiscoveredApp
+import com.autolauncher.core.util.RootSystemBootstrap
 import com.autolauncher.core.util.SystemUtils
 import com.autolauncher.diagnostics.DiagnosticsPanel
 import com.autolauncher.diagnostics.PermissionWizardPanel
@@ -1314,7 +1315,49 @@ private fun SystemAndAboutTab(
 
     LaunchedEffect(Unit) {
         checkUpdates()
+        RootSystemBootstrap.checkStatus(context)
     }
+
+    val rootStatus by RootSystemBootstrap.status.collectAsState()
+    var rootBusy by remember { mutableStateOf(false) }
+
+    SectionTitle("Подсистема Root (всё в одном APK)")
+    Text(
+        text = if (rootStatus.checked) rootStatus.message else "Проверка root-подсистем...",
+        color = style.textSecondary,
+        fontSize = 12.sp,
+    )
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Button(
+            enabled = !rootBusy,
+            onClick = {
+                rootBusy = true
+                scope.launch {
+                    RootSystemBootstrap.ensureInstalled(context, force = true)
+                    rootBusy = false
+                }
+            },
+            colors = ButtonDefaults.buttonColors(containerColor = style.accent, contentColor = style.onAccent),
+            modifier = Modifier.weight(1f),
+        ) {
+            Text(if (rootBusy) "Настройка..." else "Настроить всё (Root)")
+        }
+        if (rootStatus.needsReboot) {
+            OutlinedButton(
+                enabled = !rootBusy,
+                onClick = {
+                    scope.launch(Dispatchers.IO) { RootSystemBootstrap.rebootDevice() }
+                },
+            ) {
+                Text("Перезагрузить", color = style.textPrimary)
+            }
+        }
+    }
+
+    HorizontalDivider(color = style.border)
 
     SectionTitle("Обновление")
     Text(
